@@ -11,37 +11,69 @@ export default async function handler(req, res) {
   try {
     const { messages, mode, prompt, deepMode } = req.body || {};
 
-    // وضع توليد الصور
+    // وضع توليد الصور مع تجربة أكثر من مسار/موديل
     if (mode === "image") {
-      if (!prompt || !String(prompt).trim()) {
+      const cleanPrompt = String(prompt || "").trim();
+      if (!cleanPrompt) {
         return res.status(400).json({ error: "اكتب وصف الصورة المطلوب توليدها" });
       }
 
-      const imgModel = "imagen-3.0-generate-002";
-      const imgUrl = `https://generativelanguage.googleapis.com/v1beta/models/${imgModel}:predict?key=${encodeURIComponent(apiKey)}`;
+      const imageCandidates = [
+        { model: "imagen-4.0-generate-001", type: "imagen" },
+        { model: "imagen-3.0-generate-002", type: "imagen" },
+        { model: "gemini-2.5-flash-image", type: "gemini-img" }
+      ];
 
-      const imgRes = await fetch(imgUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          instances: [{ prompt: String(prompt).trim() }],
-          parameters: { sampleCount: 1 }
-        })
+      let lastError = "تعذر توليد الصورة حالياً";
+
+      for (const item of imageCandidates) {
+        try {
+          if (item.type === "imagen") {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${item.model}:predict?key=${encodeURIComponent(apiKey)}`;
+            const r = await fetch(url, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                instances: [{ prompt: cleanPrompt }],
+                parameters: { sampleCount: 1 }
+              })
+            });
+            const data = await r.json();
+            if (r.ok && data.predictions?.[0]?.bytesBase64Encoded) {
+              return res.status(200).json({
+                image: `data:image/png;base64,${data.predictions[0].bytesBase64Encoded}`
+              });
+            }
+            lastError = data.error?.message || lastError;
+          } else {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${item.model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+            const r = await fetch(url, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: cleanPrompt }] }],
+                generationConfig: { responseModalities: ["IMAGE", "TEXT"] }
+              })
+            });
+            const data = await r.json();
+            const parts = data.candidates?.[0]?.content?.parts || [];
+            const imgPart = parts.find((p) => p.inlineData?.data);
+            if (r.ok && imgPart) {
+              const mime = imgPart.inlineData.mimeType || "image/png";
+              return res.status(200).json({
+                image: `data:${mime};base64,${imgPart.inlineData.data}`
+              });
+            }
+            lastError = data.error?.message || lastError;
+          }
+        } catch (e) {
+          lastError = e.message || lastError;
+        }
+      }
+
+      return res.status(400).json({
+        error: `حساب API الحالي لا يدعم توليد الصور مباشرة (${lastError}). استخدم وصف الصورة من الشات في أي مولد صور.`
       });
-
-      const imgData = await imgRes.json();
-      if (!imgRes.ok) {
-        return res.status(imgRes.status).json({
-          error: imgData.error?.message || "تعذر توليد الصورة حالياً"
-        });
-      }
-
-      const b64 = imgData.predictions?.[0]?.bytesBase64Encoded;
-      if (!b64) {
-        return res.status(500).json({ error: "لم تصل بيانات الصورة من الخادم" });
-      }
-
-      return res.status(200).json({ image: `data:image/png;base64,${b64}` });
     }
 
     if (!Array.isArray(messages) || messages.length === 0) {
@@ -60,23 +92,17 @@ export default async function handler(req, res) {
             "2. في المسائل العلمية والبرمجية والمنطقية: راجع خطواتك واعطِ حلاً واضحاً خطوة بخطوة مع النتيجة النهائية.\n" +
             "3. إذا كان السؤال غامضاً جداً أو ناقصاً، أجب بأفضل احتمال ثم اطرح سؤالاً مختصراً واحداً للتأكيد.\n" +
             "4. لا تختلق حقائق أو أكواد غير مؤكدة؛ وضّح الفرضيات إن وُجدت.\n" +
-            "5. اكتب بالعربية الفصحى المبسطة والمنظمة (عناوين ونقاط وأكواد عند الحاجة)."
+            "5. اكتب بالعربية الفصحى المبسطة والمنظمة."
         }
       ]
     };
 
-    // آخر 24 رسالة لتقليل البطء والأخطاء مع الحفاظ على السياق
-    const recentMessages = messages.slice(-24);
-
-    const contents = recentMessages.map((m) => {
+    const contents = messages.slice(-24).map((m) => {
       const parts = [];
       if (m.content) parts.push({ text: String(m.content) });
       if (m.imageData && m.imageMime) {
         parts.push({
-          inlineData: {
-            mimeType: m.imageMime,
-            data: m.imageData
-          }
+          inlineData: { mimeType: m.imageMime, data: m.imageData }
         });
       }
       return {
