@@ -11,7 +11,6 @@ export default async function handler(req, res) {
   try {
     const { messages, mode, prompt, deepMode } = req.body || {};
 
-    // وضع توليد الصور مع تجربة أكثر من مسار/موديل
     if (mode === "image") {
       const cleanPrompt = String(prompt || "").trim();
       if (!cleanPrompt) {
@@ -26,16 +25,64 @@ export default async function handler(req, res) {
 
       let lastError = "تعذر توليد الصورة حالياً";
 
-      // بديل مجاني لتوليد الصور إذا لم تتوفر حصة في Gemini/Imagen
+      for (const item of imageCandidates) {
+        try {
+          if (item.type === "imagen") {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${item.model}:predict?key=${encodeURIComponent(apiKey)}`;
+            const r = await fetch(url, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                instances: [{ prompt: cleanPrompt }],
+                parameters: { sampleCount: 1 }
+              })
+            });
+            const data = await r.json().catch(() => ({}));
+            if (r.ok && data.predictions?.[0]?.bytesBase64Encoded) {
+              return res.status(200).json({
+                image: `data:image/png;base64,${data.predictions[0].bytesBase64Encoded}`
+              });
+            }
+            lastError = data.error?.message || lastError;
+          } else {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${item.model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+            const r = await fetch(url, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: cleanPrompt }] }],
+                generationConfig: { responseModalities: ["IMAGE", "TEXT"] }
+              })
+            });
+            const data = await r.json().catch(() => ({}));
+            const parts = data.candidates?.[0]?.content?.parts || [];
+            const imgPart = parts.find((p) => p.inlineData?.data);
+            if (r.ok && imgPart) {
+              const mime = imgPart.inlineData.mimeType || "image/png";
+              return res.status(200).json({
+                image: `data:${mime};base64,${imgPart.inlineData.data}`
+              });
+            }
+            lastError = data.error?.message || lastError;
+          }
+        } catch (e) {
+          lastError = e.message || lastError;
+        }
+      }
+
       try {
         const encoded = encodeURIComponent(cleanPrompt);
         const fallbackUrl = `https://image.pollinations.ai/prompt/${encoded}?nologo=true`;
         const fbRes = await fetch(fallbackUrl);
         if (fbRes.ok) {
-          const buf = Buffer.from(await fbRes.arrayBuffer());
+          const bytes = new Uint8Array(await fbRes.arrayBuffer());
+          let binary = "";
+          for (let i = 0; i < bytes.length; i += 1) {
+            binary += String.fromCharCode(bytes[i]);
+          }
           const mime = fbRes.headers.get("content-type") || "image/jpeg";
           return res.status(200).json({
-            image: `data:${mime};base64,${buf.toString("base64")}`
+            image: `data:${mime};base64,${btoa(binary)}`
           });
         }
       } catch (_) {}
@@ -46,6 +93,11 @@ export default async function handler(req, res) {
           "توليد الصور المباشر من Gemini غير متاح على الخطة المجانية حالياً. استخدم الوصف ده:\n" +
           `Prompt: ${cleanPrompt}, ultra detailed, high resolution, cinematic lighting`
       });
+    }
+
+    if (!Array.isArray(messages) || messages.length === 0) {
+      return res.status(400).json({ error: "لا توجد رسائل لإرسالها" });
+    }
 
     const systemInstruction = {
       parts: [
@@ -94,7 +146,7 @@ export default async function handler(req, res) {
       })
     });
 
-    const data = await response.json();
+    const data = await response.json().catch(() => ({}));
     if (!response.ok) {
       return res.status(response.status).json({
         error: data.error?.message || "خطأ من Gemini API"
