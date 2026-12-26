@@ -228,7 +228,7 @@
 
     formEl.onsubmit = async (e) => {
       e.preventDefault(); const text = inputEl.value.trim(); if (!text && !pendingImage) return;
-      if (!pendingImage && /^(اصنعلي|اعمللي|ولد|ارسم)\s+(صوره|صورة|لوجو|تصميم)/i.test(text)) return genImg(text);
+      if (!pendingImage && /^(اعملي|اعمللي|اعمل\s*لي|اصنعلي|ولد|ارسم)\s*(صوره|صورة|لوجو|تصميم)/i.test(text)) return genImg(text);
       const s = current(); if (!s.messages.length) s.title = (text || "تحليل صورة").slice(0, 28);
       s.messages.push({ role: "user", content: text || "حلل هذه الصورة.", imageUrl: pendingImage?.url || null, imageData: pendingImage?.data || null, imageMime: pendingImage?.mime || null });
       pendingImage = null; imageInput.value = ""; previewBar.style.display = "none";
