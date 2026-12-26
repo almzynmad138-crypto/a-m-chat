@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A&M Chat - المساعد الذكي</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
+          },
+          colors: {
+            surface: {
+              light: '#f7f7f8',
+              dark: '#212121',
+              sidebarDark: '#171717',
+              cardDark: '#2f2f2f',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts: Cairo & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    * {
+      font-family: 'Cairo', sans-serif;
+    }
+    code, pre, pre * {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(156, 163, 175, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(156, 163, 175, 0.6); }
+
+    /* Typing Indicator */
+    @keyframes bounceDot {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+    .typing-dot { animation: bounceDot 1.4s infinite ease-in-out both; }
+    .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+    .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+    /* Smooth Fade-in */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up { animation: fadeSlideUp 0.22s ease-out forwards; }
+
+    #chatInput {
+      max-height: 180px;
+      min-height: 44px;
+    }
+
+    /* Markdown Typography Styles */
+    .md-body p { margin-bottom: 0.65rem; line-height: 1.75; }
+    .md-body p:last-child { margin-bottom: 0; }
+    .md-body h1, .md-body h2, .md-body h3, .md-body h4 {
+      font-weight: 800;
+      margin-top: 1rem;
+      margin-bottom: 0.45rem;
+      line-height: 1.4;
+    }
+    .md-body h1 { font-size: 1.35rem; }
+    .md-body h2 { font-size: 1.18rem; }
+    .md-body h3 { font-size: 1.05rem; }
+    .md-body ul { list-style-type: disc; padding-right: 1.4rem; margin-bottom: 0.7rem; }
+    .md-body ol { list-style-type: decimal; padding-right: 1.4rem; margin-bottom: 0.7rem; }
+    .md-body li { margin-bottom: 0.25rem; line-height: 1.7; }
+    .md-body blockquote {
+      border-right: 3px solid #6366f1;
+      padding-right: 0.85rem;
+      margin: 0.7rem 0;
+      opacity: 0.88;
+      background: rgba(99, 102, 241, 0.06);
+      padding-top: 0.4rem;
+      padding-bottom: 0.4rem;
+      border-radius: 0.4rem;
+    }
+    .md-body table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.8rem 0;
+      font-size: 0.86rem;
+      overflow: hidden;
+      border-radius: 0.65rem;
+      border: 1px solid rgba(156, 163, 175, 0.25);
+    }
+    .md-body th {
+      background: rgba(99, 102, 241, 0.12);
+      font-weight: 700;
+      text-align: right;
+      padding: 0.55rem 0.75rem;
+      border-bottom: 1px solid rgba(156, 163, 175, 0.25);
+    }
+    .md-body td {
+      padding: 0.5rem 0.75rem;
+      border-bottom: 1px solid rgba(156, 163, 175, 0.15);
+    }
+    .md-body tr:last-child td { border-bottom: none; }
+    .md-inline-code {
+      background: rgba(99, 102, 241, 0.12);
+      color: #6366f1;
+      padding: 0.12rem 0.4rem;
+      border-radius: 0.35rem;
+      font-size: 0.85em;
+      direction: ltr;
+      display: inline-block;
+    }
+    .dark .md-inline-code {
+      background: rgba(129, 140, 248, 0.16);
+      color: #a5b4fc;
+    }
+  </style>
+</head>
+<body class="bg-white dark:bg-surface-dark text-gray-900 dark:text-gray-100 h-screen overflow-hidden flex transition-colors duration-200">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" class="fixed inset-0 bg-black/50 z-30 hidden lg:hidden backdrop-blur-xs" onclick="toggleSidebar(false)"></div>
+
+  <!-- Sidebar -->
+  <aside id="sidebar" class="fixed lg:static inset-y-0 right-0 z-40 w-72 bg-gray-50 dark:bg-surface-sidebarDark border-l border-gray-200 dark:border-white/10 flex flex-col transition-transform duration-300 translate-x-full lg:translate-x-0 shrink-0">
+    <!-- Brand Header -->
+    <div class="p-3.5 flex items-center justify-between gap-2 border-b border-gray-200/70 dark:border-white/5">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
+          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"></polygon>
+            <line x1="12" y1="22" x2="12" y2="15.5"></line>
+            <polyline points="22 8.5 12 15.5 2 8.5"></polyline>
+            <polyline points="2 15.5 12 8.5 22 15.5"></polyline>
+            <line x1="12" y1="2" x2="12" y2="8.5"></line>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-bold text-base leading-tight tracking-wide">A&M Chat</h1>
+          <span class="text-[11px] text-gray-500 dark:text-gray-400">مدعوم بـ Gemini AI</span>
+        </div>
+      </div>
+      <button onclick="toggleSidebar(false)" class="lg:hidden p-2 rounded-lg hover:bg-gray-200 dark:hover:bg-white/10 text-gray-500" title="إغلاق القائمة">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <!-- Primary Sidebar Actions -->
+    <div class="p-3 space-y-2">
+      <button onclick="startNewChat()" class="w-full flex items-center justify-center gap-2 bg-gray-900 dark:bg-white text-white dark:text-gray-900 hover:bg-gray-800 dark:hover:bg-gray-100 font-semibold text-sm py-2.5 px-4 rounded-xl transition shadow-sm">
+        <i data-lucide="plus" class="w-4 h-4"></i>
+        <span>محادثة جديدة</span>
+      </button>
+
+      <button onclick="openKBModal()" class="w-full flex items-center justify-between gap-2 bg-indigo-50 dark:bg-indigo-500/10 hover:bg-indigo-100 dark:hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/25 font-medium text-xs py-2.5 px-3 rounded-xl transition">
+        <span class="flex items-center gap-2">
+          <i data-lucide="database" class="w-4 h-4"></i>
+          <span>قاعدة الأسئلة الخاصة</span>
+        </span>
+        <span id="sidebarKBCount" class="bg-indigo-600 text-white text-[11px] font-bold px-2 py-0.5 rounded-full">0</span>
+      </button>
+    </div>
+
+    <!-- Chat History -->
+    <div class="px-3 pt-2 pb-1 text-[11px] font-semibold text-gray-400 dark:text-gray-500 flex items-center justify-between">
+      <span>سجل المحادثات</span>
+      <button onclick="clearAllChats()" class="hover:text-red-500 transition text-[10px]" title="مسح الكل">مسح الكل</button>
+    </div>
+    <div id="chatHistoryList" class="flex-1 overflow-y-auto px-2 pb-3 space-y-1">
+      <!-- Dynamic items -->
+    </div>
+
+    <!-- Sidebar Footer -->
+    <div class="p-3 border-t border-gray-200 dark:border-white/10 space-y-2 bg-gray-50/80 dark:bg-surface-sidebarDark">
+      <button onclick="openSettingsModal()" class="w-full flex items-center justify-between gap-2 py-2.5 px-3 rounded-xl bg-gray-200/70 dark:bg-white/5 hover:bg-gray-200 dark:hover:bg-white/10 text-xs font-semibold transition">
+        <span class="flex items-center gap-2">
+          <i data-lucide="settings" class="w-4 h-4 text-indigo-500"></i>
+          <span>الإعدادات والوضع</span>
+        </span>
+        <span id="sidebarModePill" class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-600/15 text-indigo-600 dark:text-indigo-300">Gemini AI</span>
+      </button>
+
+      <button onclick="toggleTheme()" class="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-gray-200 dark:border-white/10 hover:bg-gray-200/60 dark:hover:bg-white/5 text-xs font-medium transition">
+        <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+        <i data-lucide="moon" class="w-4 h-4 block dark:hidden text-indigo-600"></i>
+        <span id="themeToggleText">الوضع الفاتح</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Chat Area -->
+  <main class="flex-1 flex flex-col min-w-0 h-full relative bg-white dark:bg-surface-dark">
+    <!-- Top Bar -->
+    <header class="h-14 px-3 sm:px-5 flex items-center justify-between border-b border-gray-100 dark:border-white/5 shrink-0 bg-white/85 dark:bg-surface-dark/85 backdrop-blur-md z-10">
+      <div class="flex items-center gap-2">
+        <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-white/10 text-gray-600 dark:text-gray-300" title="فتح القائمة">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <div class="flex items-center gap-2">
+          <span class="font-bold text-sm sm:text-base">A&M Chat</span>
+          <span id="headerModeBadge" class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-500/20">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            <span id="headerModeText">الذكاء الاصطناعي الكامل</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button onclick="openSettingsModal()" class="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-xl bg-gray-100 dark:bg-white/5 hover:bg-gray-200 dark:hover:bg-white/10 text-gray-700 dark:text-gray-200 transition" title="الإعدادات">
+          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-indigo-500"></i>
+          <span class="hidden sm:inline">الإعدادات</span>
+        </button>
+        <button onclick="openKBModal()" class="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-xl bg-gray-100 dark:bg-white/5 hover:bg-gray-200 dark:hover:bg-white/10 text-gray-700 dark:text-gray-200 transition" title="قاعدة الأسئلة">
+          <i data-lucide="database" class="w-3.5 h-3.5 text-cyan-500"></i>
+          <span class="hidden sm:inline">قاعدتي</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Messages Container -->
+    <div id="messagesContainer" class="flex-1 overflow-y-auto px-3 sm:px-6 py-4 sm:py-6 scroll-smooth">
+      <div id="messagesInner" class="max-w-3xl mx-auto space-y-5">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+
+    <!-- Bottom Composer -->
+    <div class="shrink-0 px-3 sm:px-6 pb-3 sm:pb-5 pt-2 bg-gradient-to-t from-white via-white to-transparent dark:from-surface-dark dark:via-surface-dark dark:to-transparent">
+      <div class="max-w-3xl mx-auto">
+        <div class="relative flex items-end gap-2 bg-gray-100 dark:bg-surface-cardDark border border-gray-200 dark:border-white/10 focus-within:border-indigo-500/70 dark:focus-within:border-indigo-400/60 focus-within:ring-2 focus-within:ring-indigo-500/15 rounded-2xl p-2 shadow-sm transition">
+          <textarea
+            id="chatInput"
+            rows="1"
+            placeholder="اسأل A&M Chat أي شيء في أي مجال..."
+            class="flex-1 bg-transparent resize-none outline-none px-2.5 py-2 text-sm sm:text-base placeholder-gray-400 dark:placeholder-gray-500 leading-relaxed"
+            onkeydown="handleInputKeydown(event)"
+            oninput="autoResizeTextarea(this)"
+          ></textarea>
+          <button
+            id="stopBtn"
+            onclick="stopGeneration()"
+            class="hidden w-10 h-10 shrink-0 rounded-xl bg-red-500 hover:bg-red-600 text-white flex items-center justify-center transition shadow-sm"
+            title="إيقاف التوليد"
+          >
+            <i data-lucide="square" class="w-4 h-4 fill-current"></i>
+          </button>
+          <button
+            id="sendBtn"
+            onclick="handleSendMessage()"
+            class="w-10 h-10 shrink-0 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-300 dark:disabled:bg-gray-700 text-white flex items-center justify-center transition shadow-sm cursor-pointer disabled:cursor-not-allowed"
+            title="إرسال"
+          >
+            <i data-lucide="arrow-up" class="w-5 h-5"></i>
+          </button>
+        </div>
+        <div class="flex items-center justify-between mt-2 px-1 text-[11px] text-gray-400 dark:text-gray-500">
+          <span>يدعم Markdown والأكواد والجداول • يحفظ سياق المحادثة بالكامل</span>
+          <span id="bottomModeHint" class="hidden sm:inline font-medium text-indigo-500 dark:text-indigo-400">الذكاء الاصطناعي الكامل</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-4">
+    <div class="bg-white dark:bg-[#1e1e1e] border border-gray-200 dark:border-white/10 w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden animate-fade-up">
+      <div class="p-4 sm:p-5 border-b border-gray-200 dark:border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+            <i data-lucide="settings" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="font-bold text-base">إعدادات A&M Chat</h2>
+            <p class="text-[11px] text-gray-500 dark:text-gray-400">التحكم في وضع الذكاء الاصطناعي والمفتاح</p>
+          </div>
+        </div>
+        <button onclick="closeSettingsModal()" class="p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-white/10 text-gray-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-5 space-y-5 max-h-[75vh] overflow-y-auto">
+        <!-- Mode Selection -->
+        <div class="space-y-2.5">
+          <label class="block text-xs font-bold text-gray-700 dark:text-gray-200">وضع التشغيل</label>
+
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition hover:border-indigo-400 has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/50 dark:has-[:checked]:bg-indigo-500/10 border-gray-200 dark:border-white/10">
+            <input type="radio" name="appMode" value="ai" class="mt-1 accent-indigo-600" onchange="onModeRadioChange()" />
+            <div>
+              <div class="text-sm font-bold flex items-center gap-1.5">
+                <span>الذكاء الاصطناعي الكامل (Gemini)</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-600 text-white">موصى به</span>
+              </div>
+              <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">يرد مباشرة عبر Gemini AI على أي سؤال في أي مجال كنسخة متقدمة من ChatGPT مع حفظ سياق المحادثة.</p>
+            </div>
+          </label>
+
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition hover:border-indigo-400 has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/50 dark:has-[:checked]:bg-indigo-500/10 border-gray-200 dark:border-white/10">
+            <input type="radio" name="appMode" value="hybrid" class="mt-1 accent-indigo-600" onchange="onModeRadioChange()" />
+            <div>
+              <div class="text-sm font-bold">الوضع الهجين (البحث في قاعدتي أولاً + AI)</div>
+              <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">يبحث أولاً داخل قاعدة أسئلتك الخاصة (حتى 15,000+ سؤال)، وإذا لم يجد إجابة دقيقة يحوّل السؤال تلقائياً إلى Gemini AI.</p>
+            </div>
+          </label>
+        </div>
+
+        <!-- Custom API Key Input -->
+        <div class="space-y-2 pt-3 border-t border-gray-200 dark:border-white/10">
+          <label for="customApiKeyInput" class="block text-xs font-bold text-gray-700 dark:text-gray-200">
+            مفتاح Gemini API (اختياري)
+          </label>
+          <div class="relative">
+            <input
+              type="password"
+              id="customApiKeyInput"
+              placeholder="AIzaSy... (اتركه فارغاً هنا)"
+              class="w-full px-3.5 py-2.5 pl-10 text-sm rounded-xl bg-gray-100 dark:bg-white/5 border border-gray-200 dark:border-white/10 outline-none focus:border-indigo-500 dir-ltr text-left"
+            />
+            <button type="button" onclick="toggleApiKeyVisibility()" class="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div class="text-[11px] leading-relaxed p-3 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-500/20">
+            <strong>ملاحظة:</strong> التطبيق يعمل هنا مباشرةً <strong>بدون الحاجة لإدخال أي مفتاح</strong> بفضل التكامل المدمج. أما إذا قمت بتحميل ملف HTML وتشغيله خارج هذه المنصة على جهازك، فيمكنك وضع مفتاحك المجاني من <em>Google AI Studio</em> هنا.
+          </div>
+        </div>
+
+        <!-- Theme Toggle inside settings -->
+        <div class="flex items-center justify-between pt-3 border-t border-gray-200 dark:border-white/10">
+          <div>
+            <div class="text-xs font-bold">المظهر (داكن / فاتح)</div>
+            <div class="text-[11px] text-gray-500 dark:text-gray-400">اختر المظهر المريح لعينيك</div>
+          </div>
+          <button onclick="toggleTheme()" class="px-3.5 py-2 rounded-xl border border-gray-200 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-white/5 text-xs font-semibold flex items-center gap-2 transition">
+            <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+            <i data-lucide="moon" class="w-4 h-4 block dark:hidden text-indigo-600"></i>
+            <span>تبديل المظهر</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-gray-200 dark:border-white/10 flex items-center justify-end gap-2 bg-gray-50/70 dark:bg-white/[0.02]">
+        <button onclick="closeSettingsModal()" class="px-4 py-2 rounded-xl text-xs font-semibold hover:bg-gray-200 dark:hover:bg-white/10 transition">إلغاء</button>
+        <button onclick="saveSettingsModal()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition">حفظ الإعدادات</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Knowledge Base Manager Modal -->
+  <div id="kbModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-2 sm:p-4">
+    <div class="bg-white dark:bg-[#1e1e1e] border border-gray-200 dark:border-white/10 w-full max-w-4xl max-h-[92vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-fade-up">
+      <div class="p-4 sm:p-5 border-b border-gray-200 dark:border-white/10 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+            <i data-lucide="database" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="font-bold text-base sm:text-lg">قاعدة الأسئلة والأجوبة المخصصة</h2>
+            <p class="text-xs text-gray-500 dark:text-gray-400">
+              الأسئلة المحملة: <strong id="modalKBCount" class="text-indigo-600 dark:text-indigo-400">0</strong> • تتسع لـ 15,000+ سؤال محلياً عبر IndexedDB
+            </p>
+          </div>
+        </div>
+        <button onclick="closeKBModal()" class="p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-white/10 text-gray-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Tabs -->
+      <div class="px-4 sm:px-5 pt-3 border-b border-gray-200 dark:border-white/10 flex items-center gap-2 overflow-x-auto">
+        <button onclick="switchKBTab('browse')" id="tabBrowse" class="kb-tab px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400 whitespace-nowrap transition">تصفح وبحث</button>
+        <button onclick="switchKBTab('import')" id="tabImport" class="kb-tab px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-gray-500 hover:text-gray-800 dark:hover:text-gray-200 whitespace-nowrap transition">استيراد CSV / JSON</button>
+        <button onclick="switchKBTab('add')" id="tabAdd" class="kb-tab px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-gray-500 hover:text-gray-800 dark:hover:text-gray-200 whitespace-nowrap transition">إضافة سؤال يدوياً</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-4 sm:p-5">
+        <!-- Browse -->
+        <div id="kbTabBrowse" class="space-y-4">
+          <div class="flex flex-col sm:flex-row gap-2">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute right-3 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="kbSearchInput" oninput="renderKBTable()" placeholder="ابحث في الأسئلة أو الإجابات..." class="w-full pr-9 pl-3 py-2.5 text-sm rounded-xl bg-gray-100 dark:bg-white/5 border border-gray-200 dark:border-white/10 outline-none focus:border-indigo-500" />
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="exportKB('json')" class="px-3 py-2.5 rounded-xl bg-gray-100 dark:bg-white/5 hover:bg-gray-200 dark:hover:bg-white/10 text-xs font-semibold flex items-center gap-1.5">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> JSON
+              </button>
+              <button onclick="exportKB('csv')" class="px-3 py-2.5 rounded-xl bg-gray-100 dark:bg-white/5 hover:bg-gray-200 dark:hover:bg-white/10 text-xs font-semibold flex items-center gap-1.5">
+                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> CSV
+              </button>
+            </div>
+          </div>
+          <div class="text-[11px] text-gray-500 dark:text-gray-400 flex items-center justify-between">
+            <span id="kbFilterInfo">عرض أول 50 سؤال</span>
+            <button onclick="resetToDefaultKB()" class="text-amber-600 dark:text-amber-400 hover:underline font-medium">استعادة الافتراضي</button>
+          </div>
+          <div id="kbListContainer" class="space-y-2.5 max-h-[46vh] overflow-y-auto pl-1"></div>
+        </div>
+
+        <!-- Import -->
+        <div id="kbTabImport" class="hidden space-y-5">
+          <div class="border-2 border-dashed border-gray-300 dark:border-white/15 rounded-2xl p-6 sm:p-8 text-center hover:border-indigo-500 transition bg-gray-50/50 dark:bg-white/[0.02]">
+            <input type="file" id="kbFileInput" accept=".csv,.json" class="hidden" onchange="handleFileImport(event)" />
+            <div class="w-14 h-14 rounded-2xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto mb-3">
+              <i data-lucide="upload-cloud" class="w-7 h-7"></i>
+            </div>
+            <h3 class="font-bold text-base mb-1">ارفع ملف الأسئلة والأجوبة (10,000 - 15,000+ سؤال)</h3>
+            <p class="text-xs text-gray-500 dark:text-gray-400 mb-4 max-w-md mx-auto">
+              يدعم CSV و JSON مع اكتشاف تلقائي لأعمدة (question/answer أو سؤال/إجابة).
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <button onclick="document.getElementById('kbFileInput').click()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm flex items-center gap-2">
+                <i data-lucide="folder-open" class="w-4 h-4"></i> اختيار ملف
+              </button>
+              <button onclick="downloadCSVTemplate()" class="px-4 py-2.5 rounded-xl bg-gray-200 dark:bg-white/10 hover:bg-gray-300 dark:hover:bg-white/15 text-sm font-semibold flex items-center gap-2">
+                <i data-lucide="file-down" class="w-4 h-4"></i> قالب CSV جاهز
+              </button>
+            </div>
+            <div class="mt-4 flex items-center justify-center gap-4 text-xs">
+              <label class="flex items-center gap-1.5 cursor-pointer">
+                <input type="radio" name="importMode" value="append" checked class="accent-indigo-600" />
+                <span>إضافة إلى الأسئلة الحالية</span>
+              </label>
+              <label class="flex items-center gap-1.5 cursor-pointer">
+                <input type="radio" name="importMode" value="replace" class="accent-indigo-600" />
+                <span>استبدال القاعدة بالكامل</span>
+              </label>
+            </div>
+          </div>
+          <div id="importProgressBox" class="hidden p-4 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/20 space-y-2">
+            <div class="flex items-center justify-between text-xs font-semibold text-indigo-700 dark:text-indigo-300">
+              <span id="importProgressText">جاري القراءة...</span>
+              <span id="importProgressPercent">0%</span>
+            </div>
+            <div class="w-full h-2.5 bg-indigo-200/70 dark:bg-white/10 rounded-full overflow-hidden">
+              <div id="importProgressBar" class="h-full bg-indigo-600 transition-all duration-150 w-0"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Add -->
+        <div id="kbTabAdd" class="hidden space-y-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1.5">السؤال <span class="text-red-500">*</span></label>
+            <input type="text" id="newQuestionInput" placeholder="اكتب السؤال هنا..." class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-gray-100 dark:bg-white/5 border border-gray-200 dark:border-white/10 outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1.5">الإجابة <span class="text-red-500">*</span></label>
+            <textarea id="newAnswerInput" rows="4" placeholder="اكتب الإجابة هنا..." class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-gray-100 dark:bg-white/5 border border-gray-200 dark:border-white/10 outline-none focus:border-indigo-500"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1.5">التصنيف (اختياري)</label>
+            <input type="text" id="newCategoryInput" placeholder="عام، برمجة، دعم فني..." class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-gray-100 dark:bg-white/5 border border-gray-200 dark:border-white/10 outline-none focus:border-indigo-500" />
+          </div>
+          <button onclick="addManualQA()" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold flex items-center gap-2">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i> حفظ في قاعدة البيانات
+          </button>
+        </div>
+      </div>
+
+      <div class="p-3.5 sm:p-4 border-t border-gray-200 dark:border-white/10 flex items-center justify-between bg-gray-50/70 dark:bg-white/[0.02]">
+        <button onclick="clearEntireKB()" class="text-xs text-red-500 hover:text-red-600 font-semibold flex items-center gap-1.5 px-2 py-1 rounded-lg hover:bg-red-50 dark:hover:bg-red-500/10">
+          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> مسح جميع الأسئلة
+        </button>
+        <button onclick="closeKBModal()" class="px-5 py-2 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-xs font-semibold">تم</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-5 left-5 z-[60] space-y-2 pointer-events-none"></div>
+
+  <!-- Confirm Modal -->
+  <div id="confirmModal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-[#222] border border-gray-200 dark:border-white/10 rounded-2xl p-5 max-w-sm w-full shadow-2xl space-y-4">
+      <h3 id="confirmTitle" class="font-bold text-base">تأكيد الإجراء</h3>
+      <p id="confirmMessage" class="text-sm text-gray-600 dark:text-gray-300"></p>
+      <div class="flex items-center justify-end gap-2">
+        <button onclick="resolveConfirm(false)" class="px-4 py-2 rounded-xl bg-gray-100 dark:bg-white/10 text-xs font-semibold">إلغاء</button>
+        <button onclick="resolveConfirm(true)" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold">تأكيد</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. Starter Q&A Dataset (for Hybrid / Local Mode)
+    // =========================================================================
+    const DEFAULT_QA_DATA = [
+      { question: "ما هو A&M Chat؟", answer: "A&M Chat هو مساعد ذكي عربي متطور يجمع بين قوة **Gemini AI** للإجابة على أي سؤال في أي مجال، وبين قاعدة بيانات محلية سريعة تستوعب **15,000+ سؤال وجواب** عبر `IndexedDB`.", category: "عن التطبيق" },
+      { question: "كيف أضيف 10000 أو 15000 سؤال وجواب؟", answer: "من القائمة الجانبية اضغط على **قاعدة الأسئلة الخاصة** ← تبويب **استيراد CSV / JSON**، ثم ارفع ملفك. وبعدها من **الإعدادات** فعّل الوضع الهجين (قاعدتي + AI).", category: "عن التطبيق" },
+      { question: "ما الفرق بين الوضع الكامل والوضع الهجين؟", answer: "- **الذكاء الاصطناعي الكامل (Gemini):** يرسل سؤالك مباشرة إلى Gemini مع سياق المحادثة ليجيب بذكاء طبيعي وشامل.\n- **الوضع الهجين:** يبحث أولاً في قاعدة أسئلتك الخاصة، وإذا لم يجد تطابقاً دقيقاً يرسل السؤال إلى Gemini تلقائياً.", category: "عن التطبيق" },
+      { question: "هل يعمل A&M Chat بدون مفتاح API؟", answer: "نعم، داخل هذه المنصة يعمل مباشرة بدون أي مفتاح بفضل التكامل المدمج. أما عند تحميل ملف HTML وتشغيله خارجياً، يمكنك إضافة مفتاح Gemini API المجاني من **الإعدادات**.", category: "عن التطبيق" }
+    ];
+
+    // =========================================================================
+    // 2. Arabic Normalization & Fast Inverted-Index Search Engine
+    // =========================================================================
+    const ARABIC_STOP_WORDS = new Set([
+      "في", "من", "الى", "على", "عن", "مع", "هذا", "هذه", "ذلك", "تلك", "التي", "الذي",
+      "ما", "هو", "هي", "هم", "انا", "انت", "نحن", "كان", "يكون", "او", "و", "ثم", "لا",
+      "نعم", "كل", "بعض", "بين", "عند", "قد", "ان", "إن", "أن", "هل", "كم", "كيف", "متى",
+      "اين", "لماذا", "ال", "لو", "حتى", "اذا", "إذا", "به", "بها", "فيه", "فيها", "اي"
+    ]);
+
+    function normalizeArabic(text) {
+      if (!text) return "";
+      return String(text)
+        .toLowerCase()
+        .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+        .replace(/[أإآٱ]/g, "ا")
+        .replace(/ة/g, "ه")
+        .replace(/ى/g, "ي")
+        .replace(/ؤ/g, "و")
+        .replace(/ئ/g, "ي")
+        .replace(/[^\u0600-\u06FFa-z0-9\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function tokenizeArabic(normText) {
+      if (!normText) return [];
+      const words = normText.split(" ").filter(w => w.length > 1);
+      const filtered = words.filter(w => !ARABIC_STOP_WORDS.has(w));
+      return filtered.length > 0 ? filtered : words;
+    }
+
+    function getTrigrams(text) {
+      const s = `  ${text}  `;
+      const set = new Set();
+      for (let i = 0; i < s.length - 2; i++) set.add(s.slice(i, i + 3));
+      return set;
+    }
+
+    let qaRecords = [];
+    let invertedIndex = new Map();
+
+    function buildSearchIndex() {
+      invertedIndex.clear();
+      for (let i = 0; i < qaRecords.length; i++) {
+        const rec = qaRecords[i];
+        const normQ = normalizeArabic(rec.question);
+        const tokens = tokenizeArabic(normQ);
+        rec._normQ = normQ;
+        rec._tokens = tokens;
+        new Set(tokens).forEach(tok => {
+          let list = invertedIndex.get(tok);
+          if (!list) { list = []; invertedIndex.set(tok, list); }
+          list.push(i);
+        });
+      }
+    }
+
+    function searchKnowledgeBase(query, topK = 3) {
+      if (!qaRecords.length) return [];
+      const normQuery = normalizeArabic(query);
+      if (!normQuery) return [];
+      const qTokens = tokenizeArabic(normQuery);
+      const qTrigrams = getTrigrams(normQuery);
+
+      const candidateScores = new Map();
+      qTokens.forEach(tok => {
+        const list = invertedIndex.get(tok);
+        if (list) list.forEach(idx => candidateScores.set(idx, (candidateScores.get(idx) || 0) + 1));
+      });
+
+      let candidates = candidateScores.size > 0
+        ? Array.from(candidateScores.entries()).sort((a, b) => b[1] - a[1]).slice(0, 200).map(e => e[0])
+        : (qaRecords.length <= 2500 ? qaRecords.map((_, i) => i) : []);
+
+      const scored = [];
+      for (const idx of candidates) {
+        const rec = qaRecords[idx];
+        const normQ = rec._normQ || normalizeArabic(rec.question);
+        if (normQ === normQuery) {
+          scored.push({ record: rec, score: 1.0 });
+          continue;
+        }
+        const rTokens = rec._tokens || tokenizeArabic(normQ);
+        const rSet = new Set(rTokens);
+        let overlap = 0;
+        for (const t of qTokens) if (rSet.has(t)) overlap++;
+        const tokenScore = qTokens.length > 0
+          ? (overlap / Math.max(qTokens.length, 1)) * 0.65 + (overlap / Math.max(rTokens.length, 1)) * 0.35
+          : 0;
+
+        const rTri = getTrigrams(normQ);
+        let triCommon = 0;
+        qTrigrams.forEach(tg => { if (rTri.has(tg)) triCommon++; });
+        const triUnion = qTrigrams.size + rTri.size - triCommon;
+        const triScore = triUnion > 0 ? triCommon / triUnion : 0;
+        const boost = (normQ.includes(normQuery) || normQuery.includes(normQ)) ? 0.15 : 0;
+        const finalScore = Math.min(0.99, (tokenScore * 0.55) + (triScore * 0.45) + boost);
+        if (finalScore > 0.2) scored.push({ record: rec, score: finalScore });
+      }
+      return scored.sort((a, b) => b.score - a.score).slice(0, topK);
+    }
+
+    // =========================================================================
+    // 3. IndexedDB Storage for 15,000+ Q&A Records
+    // =========================================================================
+    const DB_NAME = "AMChat_KB_DB";
+    const STORE_NAME = "qa_store";
+    let idbInstance = null;
+
+    function openKBDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error("No IndexedDB"));
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME, { keyPath: "id", autoIncrement: true });
+          }
+        };
+        req.onsuccess = (e) => { idbInstance = e.target.result; resolve(idbInstance); };
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    async function loadKBFromStorage() {
+      try {
+        const db = idbInstance || await openKBDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, "readonly");
+          const req = tx.objectStore(STORE_NAME).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        });
+      } catch {
+        try { return JSON.parse(localStorage.getItem("amchat_qa_fallback") || "[]"); } catch { return []; }
+      }
+    }
+
+    async function saveAllKBToStorage(records) {
+      const clean = records.map(r => ({
+        question: String(r.question || "").trim(),
+        answer: String(r.answer || "").trim(),
+        category: String(r.category || "عام").trim()
+      })).filter(r => r.question && r.answer);
+      try {
+        const db = idbInstance || await openKBDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, "readwrite");
+          const store = tx.objectStore(STORE_NAME);
+          store.clear();
+          for (let i = 0; i < clean.length; i++) store.add(clean[i]);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch {
+        if (clean.length <= 800) localStorage.setItem("amchat_qa_fallback", JSON.stringify(clean));
+        return false;
+      }
+    }
+
+    // =========================================================================
+    // 4. App State & Settings
+    // =========================================================================
+    let chats = [];
+    let currentChatId = null;
+    let isGenerating = false;
+    let currentAbortController = null;
+    let appMode = "ai"; // "ai" | "hybrid"
+    let customApiKey = "";
+    const codeBlocksStore = [];
+
+    function loadAppState() {
+      try { chats = JSON.parse(localStorage.getItem("amchat_chats_v2") || "[]"); } catch { chats = []; }
+      appMode = localStorage.getItem("amchat_mode") || "ai";
+      customApiKey = localStorage.getItem("amchat_api_key") || "";
+
+      const theme = localStorage.getItem("amchat_theme") || "dark";
+      document.documentElement.classList.toggle("dark", theme === "dark");
+      document.getElementById("themeToggleText").textContent = theme === "dark" ? "الوضع الفاتح" : "الوضع الداكن";
+      updateModeUI();
+    }
+
+    function saveChats() {
+      try { localStorage.setItem("amchat_chats_v2", JSON.stringify(chats)); }
+      catch { showToast("مساحة سجل المحادثات ممتلئة", "error"); }
+    }
+
+    function updateModeUI() {
+      const isAI = appMode === "ai";
+      document.getElementById("headerModeText").textContent = isAI ? "الذكاء الاصطناعي الكامل" : "الوضع الهجين (قاعدتي + AI)";
+      document.getElementById("sidebarModePill").textContent = isAI ? "Gemini AI" : "هجين";
+      document.getElementById("bottomModeHint").textContent = isAI ? "الذكاء الاصطناعي الكامل (Gemini)" : "يبحث في قاعدتي أولاً + Gemini";
+    }
+
+    function updateKBCountUI() {
+      const n = qaRecords.length;
+      document.getElementById("sidebarKBCount").textContent = n.toLocaleString("en-US");
+      document.getElementById("modalKBCount").textContent = n.toLocaleString("ar-EG");
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle("dark");
+      localStorage.setItem("amchat_theme", isDark ? "dark" : "light");
+      document.getElementById("themeToggleText").textContent = isDark ? "الوضع الفاتح" : "الوضع الداكن";
+      lucide.createIcons();
+    }
+
+    function toggleSidebar(open) {
+      document.getElementById("sidebar").classList.toggle("translate-x-full", !open);
+      document.getElementById("sidebarBackdrop").classList.toggle("hidden", !open);
+    }
+
+    function openSettingsModal() {
+      const radios = document.querySelectorAll('input[name="appMode"]');
+      radios.forEach(r => r.checked = r.value === appMode);
+      document.getElementById("customApiKeyInput").value = customApiKey;
+      const modal = document.getElementById("settingsModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      lucide.createIcons();
+    }
+
+    function closeSettingsModal() {
+      const modal = document.getElementById("settingsModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function onModeRadioChange() { /* Handled on save */ }
+
+    function toggleApiKeyVisibility() {
+      const input = document.getElementById("customApiKeyInput");
+      input.type = input.type === "password" ? "text" : "password";
+    }
+
+    function saveSettingsModal() {
+      const selected = document.querySelector('input[name="appMode"]:checked');
+      appMode = selected ? selected.value : "ai";
+      customApiKey = document.getElementById("customApiKeyInput").value.trim();
+      localStorage.setItem("amchat_mode", appMode);
+      localStorage.setItem("amchat_api_key", customApiKey);
+      updateModeUI();
+      closeSettingsModal();
+      showToast("تم حفظ الإعدادات بنجاح", "success");
+    }
+
+    // =========================================================================
+    // 5. Rich Markdown Renderer (Headings, Lists, Tables, Code Blocks w/ Copy)
+    // =========================================================================
+    function renderMarkdown(rawText) {
+      if (!rawText) return "";
+      let text = String(rawText);
+
+      // Extract fenced code blocks first
+      const codePlaceholders = [];
+      text = text.replace(/```([a-zA-Z0-9_+#-]*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+        const cleanLang = (lang || "code").trim();
+        const blockIdx = codeBlocksStore.length;
+        codeBlocksStore.push(code.replace(/\n$/, ""));
+        const html = `
+          <div class="my-3 rounded-xl overflow-hidden border border-gray-700/60 bg-[#0d1117] text-gray-100 shadow-sm dir-ltr text-left">
+            <div class="flex items-center justify-between px-3.5 py-2 bg-[#161b22] border-b border-gray-700/60 text-xs text-gray-300">
+              <span class="font-mono font-semibold text-indigo-300">${escapeHtml(cleanLang)}</span>
+              <button onclick="copyCodeBlock(${blockIdx}, this)" class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[11px] font-sans transition">
+                <span>نسخ الكود</span>
+              </button>
+            </div>
+            <pre class="p-3.5 overflow-x-auto text-[13px] leading-relaxed"><code>${escapeHtml(code.replace(/\n$/, ""))}</code></pre>
+          </div>
+        `;
+        const token = `%%CODE_BLOCK_${codePlaceholders.length}%%`;
+        codePlaceholders.push(html);
+        return token;
+      });
+
+      // Escape remaining HTML
+      text = escapeHtml(text);
+
+      // Inline code
+      text = text.replace(/`([^`\n]+)`/g, `<code class="md-inline-code">$1</code>`);
+
+      // Bold & Italic
+      text = text.replace(/\*\*\*([^*]+)\*\*\*/g, `<strong><em>$1</em></strong>`);
+      text = text.replace(/\*\*([^*]+)\*\*/g, `<strong>$1</strong>`);
+      text = text.replace(/(^|\s)\*([^*\n]+)\*(?=\s|$|[.,،؟!])/g, `$1<em>$2</em>`);
+
+      // Process line by line for headings, tables, lists, blockquotes
+      const lines = text.split("\n");
+      const out = [];
+      let inUl = false;
+      let inOl = false;
+      let inTable = false;
+
+      const closeLists = () => {
+        if (inUl) { out.push("</ul>"); inUl = false; }
+        if (inOl) { out.push("</ol>"); inOl = false; }
+      };
+      const closeTable = () => {
+        if (inTable) { out.push("</tbody></table></div>"); inTable = false; }
+      };
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        const trimmed = line.trim();
+
+        if (!trimmed) {
+          closeLists();
+          closeTable();
+          continue;
+        }
+
+        // Code block placeholder
+        if (/^%%CODE_BLOCK_\d+%%$/.test(trimmed)) {
+          closeLists();
+          closeTable();
+          out.push(trimmed);
+          continue;
+        }
+
+        // Table detection
+        if (trimmed.startsWith("|") && trimmed.endsWith("|")) {
+          closeLists();
+          const cells = trimmed.slice(1, -1).split("|").map(c => c.trim());
+          // Skip separator row |---|---|
+          if (cells.every(c => /^:?-{2,}:?$/.test(c))) continue;
+          if (!inTable) {
+            out.push(`<div class="overflow-x-auto"><table><thead><tr>`);
+            cells.forEach(c => out.push(`<th>${c}</th>`));
+            out.push(`</tr></thead><tbody>`);
+            inTable = true;
+          } else {
+            out.push("<tr>");
+            cells.forEach(c => out.push(`<td>${c}</td>`));
+            out.push("</tr>");
+          }
+          continue;
+        } else {
+          closeTable();
+        }
+
+        // Headings
+        const hMatch = trimmed.match(/^(#{1,4})\s+(.+)$/);
+        if (hMatch) {
+          closeLists();
+          const level = hMatch[1].length;
+          out.push(`<h${level}>${hMatch[2]}</h${level}>`);
+          continue;
+        }
+
+        // Horizontal rule
+        if (/^---+$/.test(trimmed)) {
+          closeLists();
+          out.push(`<hr class="my-3 border-gray-200 dark:border-white/10" />`);
+          continue;
+        }
+
+        // Blockquote
+        if (trimmed.startsWith("&gt; ")) {
+          closeLists();
+          out.push(`<blockquote>${trimmed.slice(5)}</blockquote>`);
+          continue;
+        }
+
+        // Unordered list
+        const ulMatch = trimmed.match(/^[-*•]\s+(.+)$/);
+        if (ulMatch) {
+          if (inOl) { out.push("</ol>"); inOl = false; }
+          if (!inUl) { out.push("<ul>"); inUl = true; }
+          out.push(`<li>${ulMatch[1]}</li>`);
+          continue;
+        }
+
+        // Ordered list
+        const olMatch = trimmed.match(/^\d+[.)]\s+(.+)$/);
+        if (olMatch) {
+          if (inUl) { out.push("</ul>"); inUl = false; }
+          if (!inOl) { out.push("<ol>"); inOl = true; }
+          out.push(`<li>${olMatch[1]}</li>`);
+          continue;
+        }
+
+        closeLists();
+        out.push(`<p>${trimmed}</p>`);
+      }
+
+      closeLists();
+      closeTable();
+
+      let result = out.join("\n");
+      codePlaceholders.forEach((html, idx) => {
+        result = result.replace(`%%CODE_BLOCK_${idx}%%`, html);
+      });
+      return result;
+    }
+
+    function copyCodeBlock(idx, btnEl) {
+      const code = codeBlocksStore[idx] || "";
+      copyToClipboard(code, () => {
+        if (btnEl) {
+          const old = btnEl.innerHTML;
+          btnEl.innerHTML = `<span class="text-emerald-400">✓ تم النسخ</span>`;
+          setTimeout(() => btnEl.innerHTML = old, 1600);
+        }
+        showToast("تم نسخ الكود البرمجي", "success");
+      });
+    }
+
+    // =========================================================================
+    // 6. Chat Management & Rendering
+    // =========================================================================
+    function startNewChat() {
+      if (isGenerating) stopGeneration();
+      currentChatId = null;
+      renderMessages();
+      renderHistory();
+      if (window.innerWidth < 1024) toggleSidebar(false);
+      document.getElementById("chatInput").focus();
+    }
+
+    function selectChat(id) {
+      if (isGenerating) stopGeneration();
+      currentChatId = id;
+      renderMessages();
+      renderHistory();
+      if (window.innerWidth < 1024) toggleSidebar(false);
+    }
+
+    function deleteChat(id, event) {
+      event.stopPropagation();
+      chats = chats.filter(c => c.id !== id);
+      if (currentChatId === id) currentChatId = null;
+      saveChats();
+      renderHistory();
+      renderMessages();
+    }
+
+    async function clearAllChats() {
+      if (!chats.length) return;
+      const ok = await showConfirm("مسح سجل المحادثات", "هل أنت متأكد من حذف جميع المحادثات السابقة؟");
+      if (!ok) return;
+      chats = [];
+      currentChatId = null;
+      saveChats();
+      renderHistory();
+      renderMessages();
+      showToast("تم مسح جميع المحادثات", "success");
+    }
+
+    function renderHistory() {
+      const container = document.getElementById("chatHistoryList");
+      if (!chats.length) {
+        container.innerHTML = `<div class="text-center text-xs text-gray-400 dark:text-gray-500 py-8 px-3">لا توجد محادثات بعد.<br/>ابدأ بسؤال جديد!</div>`;
+        return;
+      }
+      container.innerHTML = chats.map(chat => {
+        const active = chat.id === currentChatId;
+        return `
+          <div onclick="selectChat('${chat.id}')" class="group flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl cursor-pointer text-xs sm:text-sm transition ${active ? 'bg-gray-200 dark:bg-white/10 font-semibold text-gray-900 dark:text-white' : 'hover:bg-gray-200/60 dark:hover:bg-white/5 text-gray-600 dark:text-gray-300'}">
+            <div class="flex items-center gap-2 min-w-0">
+              <i data-lucide="message-square" class="w-4 h-4 shrink-0 opacity-60"></i>
+              <span class="truncate">${escapeHtml(chat.title)}</span>
+            </div>
+            <button onclick="deleteChat('${chat.id}', event)" class="opacity-0 group-hover:opacity-100 p-1 rounded-lg hover:bg-red-100 dark:hover:bg-red-500/20 hover:text-red-500 transition shrink-0" title="حذف">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        `;
+      }).join("");
+      lucide.createIcons();
+    }
+
+    function renderMessages() {
+      const inner = document.getElementById("messagesInner");
+      codeBlocksStore.length = 0;
+      const chat = chats.find(c => c.id === currentChatId);
+
+      if (!chat || !chat.messages.length) {
+        inner.innerHTML = `
+          <div class="min-h-[62vh] flex flex-col items-center justify-center text-center px-2 py-8 animate-fade-up">
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-500 to-cyan-500 flex items-center justify-center shadow-xl shadow-indigo-500/25 mb-5">
+              <svg class="w-8 h-8 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"></polygon>
+                <line x1="12" y1="22" x2="12" y2="15.5"></line>
+                <polyline points="22 8.5 12 15.5 2 8.5"></polyline>
+              </svg>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold mb-2">مرحباً بك في <span class="bg-gradient-to-l from-indigo-500 to-cyan-400 bg-clip-text text-transparent">A&M Chat</span></h2>
+            <p class="text-sm sm:text-base text-gray-500 dark:text-gray-400 max-w-lg mb-8">
+              مساعدك الذكي المتكامل المدعوم بـ Gemini AI — اسألني في البرمجة، الدراسة، التاريخ، الدين، الترجمة، أو الكتابة الإبداعية!
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-2xl text-right">
+              <button onclick="useSuggestion('اشرح لي قانون نيوتن الثاني ببساطة مع مثال عملي وجدول مقارنة')" class="p-4 rounded-2xl border border-gray-200 dark:border-white/10 hover:border-indigo-400 dark:hover:border-indigo-500/50 hover:bg-gray-50 dark:hover:bg-white/5 transition text-right">
+                <div class="flex items-center gap-2 font-bold text-sm mb-1 text-indigo-600 dark:text-indigo-400">
+                  <i data-lucide="atom" class="w-4 h-4"></i>
+                  <span>شرح علمي</span>
+                </div>
+                <p class="text-xs text-gray-500 dark:text-gray-400">اشرح لي قانون نيوتن الثاني ببساطة مع مثال عملي</p>
+              </button>
+
+              <button onclick="useSuggestion('اكتب لي كود بايثون لعمل آلة حاسبة بسيطة مع شرح الكود')" class="p-4 rounded-2xl border border-gray-200 dark:border-white/10 hover:border-indigo-400 dark:hover:border-indigo-500/50 hover:bg-gray-50 dark:hover:bg-white/5 transition text-right">
+                <div class="flex items-center gap-2 font-bold text-sm mb-1 text-cyan-600 dark:text-cyan-400">
+                  <i data-lucide="code-2" class="w-4 h-4"></i>
+                  <span>برمجة وأكواد</span>
+                </div>
+                <p class="text-xs text-gray-500 dark:text-gray-400">اكتب لي كود بايثون لعمل آلة حاسبة بسيطة</p>
+              </button>
+
+              <button onclick="useSuggestion('أعطني خطة عملية ونصائح ذكية للمذاكرة والتركيز قبل الامتحانات')" class="p-4 rounded-2xl border border-gray-200 dark:border-white/10 hover:border-indigo-400 dark:hover:border-indigo-500/50 hover:bg-gray-50 dark:hover:bg-white/5 transition text-right">
+                <div class="flex items-center gap-2 font-bold text-sm mb-1 text-emerald-600 dark:text-emerald-400">
+                  <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+                  <span>نصيحة للمذاكرة</span>
+                </div>
+                <p class="text-xs text-gray-500 dark:text-gray-400">خطة عملية للمذاكرة والتركيز قبل الامتحانات</p>
+              </button>
+
+              <button onclick="useSuggestion('أخبرني بمعلومات تاريخية مدهشة عن الحضارة المصرية القديمة')" class="p-4 rounded-2xl border border-gray-200 dark:border-white/10 hover:border-indigo-400 dark:hover:border-indigo-500/50 hover:bg-gray-50 dark:hover:bg-white/5 transition text-right">
+                <div class="flex items-center gap-2 font-bold text-sm mb-1 text-amber-600 dark:text-amber-400">
+                  <i data-lucide="landmark" class="w-4 h-4"></i>
+                  <span>معلومات تاريخية</span>
+                </div>
+                <p class="text-xs text-gray-500 dark:text-gray-400">معلومات مدهشة عن الحضارة المصرية القديمة</p>
+              </button>
+            </div>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      inner.innerHTML = chat.messages.map((msg, idx) => renderMessageBubble(msg, idx, idx === chat.messages.length - 1)).join("");
+      lucide.createIcons();
+      scrollToBottom();
+    }
+
+    function renderMessageBubble(msg, idx, isLast) {
+      if (msg.role === "user") {
+        return `
+          <div class="flex justify-start gap-3 animate-fade-up">
+            <div class="w-8 h-8 rounded-xl bg-gray-200 dark:bg-white/10 flex items-center justify-center shrink-0 text-[11px] font-bold">أنت</div>
+            <div class="bg-indigo-600 text-white px-4 py-3 rounded-2xl rounded-tr-sm max-w-[88%] text-sm sm:text-base leading-relaxed shadow-sm whitespace-pre-wrap">${escapeHtml(msg.content)}</div>
+          </div>
+        `;
+      }
+
+      const isKB = msg.source === "kb";
+      const badgeClass = isKB
+        ? "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/20"
+        : "bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-500/20";
+      const badgeText = isKB
+        ? `من قاعدتك الخاصة • مطابقة ${msg.confidence || 100}%`
+        : msg.source === "error"
+          ? "تنبيه"
+          : "Gemini AI ✨";
+
+      return `
+        <div class="flex justify-start gap-3 animate-fade-up">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-cyan-500 flex items-center justify-center shrink-0 shadow-sm mt-0.5">
+            <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"></polygon>
+            </svg>
+          </div>
+          <div class="flex-1 min-w-0 bg-gray-50 dark:bg-surface-cardDark border border-gray-200/80 dark:border-white/10 px-4 py-3.5 rounded-2xl rounded-tr-sm shadow-sm">
+            <div class="md-body text-sm sm:text-base text-gray-800 dark:text-gray-100">${renderMarkdown(msg.content)}</div>
+            <div class="mt-3 pt-2 border-t border-gray-200/60 dark:border-white/5 flex flex-wrap items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-0.5 rounded-full border ${badgeClass}">${badgeText}</span>
+              <div class="flex items-center gap-1">
+                ${isLast ? `
+                  <button onclick="regenerateLast()" class="inline-flex items-center gap-1 text-[11px] text-gray-500 hover:text-indigo-600 dark:hover:text-indigo-400 px-2 py-1 rounded-lg hover:bg-gray-200/60 dark:hover:bg-white/10 transition" title="إعادة التوليد">
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                    <span>إعادة</span>
+                  </button>
+                ` : ""}
+                <button onclick="copyMessage(${idx})" class="inline-flex items-center gap-1 text-[11px] text-gray-500 hover:text-indigo-600 dark:hover:text-indigo-400 px-2 py-1 rounded-lg hover:bg-gray-200/60 dark:hover:bg-white/10 transition" title="نسخ الرسالة">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  <span>نسخ</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function showTypingIndicator() {
+      const inner = document.getElementById("messagesInner");
+      const el = document.createElement("div");
+      el.id = "typingIndicator";
+      el.className = "flex justify-start gap-3 animate-fade-up";
+      el.innerHTML = `
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-cyan-500 flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"></polygon>
+          </svg>
+        </div>
+        <div class="bg-gray-50 dark:bg-surface-cardDark border border-gray-200/80 dark:border-white/10 px-4 py-3.5 rounded-2xl rounded-tr-sm flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-indigo-500 typing-dot"></span>
+          <span class="w-2 h-2 rounded-full bg-indigo-500 typing-dot"></span>
+          <span class="w-2 h-2 rounded-full bg-indigo-500 typing-dot"></span>
+        </div>
+      `;
+      inner.appendChild(el);
+      scrollToBottom();
+    }
+
+    function removeTypingIndicator() {
+      const el = document.getElementById("typingIndicator");
+      if (el) el.remove();
+    }
+
+    function setGeneratingState(active) {
+      isGenerating = active;
+      document.getElementById("sendBtn").classList.toggle("hidden", active);
+      document.getElementById("stopBtn").classList.toggle("hidden", !active);
+    }
+
+    function stopGeneration() {
+      if (currentAbortController) {
+        currentAbortController.abort();
+        currentAbortController = null;
+      }
+      removeTypingIndicator();
+      setGeneratingState(false);
+      showToast("تم إيقاف التوليد", "info");
+    }
+
+    function scrollToBottom() {
+      const c = document.getElementById("messagesContainer");
+      c.scrollTop = c.scrollHeight;
+    }
+
+    function autoResizeTextarea(el) {
+      el.style.height = "auto";
+      el.style.height = Math.min(el.scrollHeight, 180) + "px";
+    }
+
+    function handleInputKeydown(e) {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        handleSendMessage();
+      }
+    }
+
+    function useSuggestion(text) {
+      const input = document.getElementById("chatInput");
+      input.value = text;
+      autoResizeTextarea(input);
+      handleSendMessage();
+    }
+
+    // =========================================================================
+    // 7. Multi-Turn Gemini API Integration + Hybrid Mode Logic
+    // =========================================================================
+    async function handleSendMessage(overrideText = null) {
+      if (isGenerating) return;
+      const input = document.getElementById("chatInput");
+      const text = overrideText !== null ? overrideText : input.value.trim();
+      if (!text) return;
+
+      if (overrideText === null) {
+        input.value = "";
+        input.style.height = "auto";
+      }
+
+      if (!currentChatId) {
+        const newChat = {
+          id: "chat_" + Date.now(),
+          title: text.slice(0, 38) + (text.length > 38 ? "..." : ""),
+          messages: []
+        };
+        chats.unshift(newChat);
+        currentChatId = newChat.id;
+      }
+
+      const chat = chats.find(c => c.id === currentChatId);
+      if (overrideText === null) {
+        chat.messages.push({ role: "user", content: text });
+      }
+      saveChats();
+      renderHistory();
+      renderMessages();
+
+      await generateAssistantReply(chat, text);
+    }
+
+    async function regenerateLast() {
+      if (isGenerating || !currentChatId) return;
+      const chat = chats.find(c => c.id === currentChatId);
+      if (!chat || chat.messages.length < 2) return;
+      if (chat.messages[chat.messages.length - 1].role === "assistant") {
+        chat.messages.pop();
+      }
+      const lastUser = chat.messages[chat.messages.length - 1];
+      if (!lastUser || lastUser.role !== "user") return;
+      saveChats();
+      renderMessages();
+      await generateAssistantReply(chat, lastUser.content);
+    }
+
+    async function generateAssistantReply(chat, userQuery) {
+      setGeneratingState(true);
+      showTypingIndicator();
+      currentAbortController = new AbortController();
+
+      try {
+        let kbContext = "";
+
+        // Hybrid mode: Search local Knowledge Base first
+        if (appMode === "hybrid" && qaRecords.length > 0) {
+          const hits = searchKnowledgeBase(userQuery, 3);
+          const best = hits[0];
+          if (best && best.score >= 0.45) {
+            await new Promise(r => setTimeout(r, 250));
+            removeTypingIndicator();
+            chat.messages.push({
+              role: "assistant",
+              content: best.record.answer,
+              source: "kb",
+              confidence: Math.round(best.score * 100)
+            });
+            saveChats();
+            renderMessages();
+            return;
+          }
+          if (hits.length > 0) {
+            kbContext = hits.map(h => `س: ${h.record.question}\nج: ${h.record.answer}`).join("\n---\n");
+          }
+        }
+
+        // Build full multi-turn conversation history for Gemini
+        const historyTurns = chat.messages.slice(-16).map(m => ({
+          role: m.role === "assistant" ? "model" : "user",
+          parts: [{ text: m.content }]
+        }));
+
+        const reply = await callGeminiAPI(historyTurns, kbContext, currentAbortController.signal);
+        removeTypingIndicator();
+
+        if (reply) {
+          chat.messages.push({
+            role: "assistant",
+            content: reply,
+            source: "ai"
+          });
+        } else {
+          chat.messages.push({
+            role: "assistant",
+            content: "عذراً، تعذر الاتصال بخدمة الذكاء الاصطناعي حالياً. يرجى المحاولة مرة أخرى أو التحقق من مفتاح API في الإعدادات إذا كنت تشغل التطبيق خارج المنصة.",
+            source: "error"
+          });
+        }
+        saveChats();
+        renderMessages();
+      } catch (err) {
+        if (err.name === "AbortError") return;
+        removeTypingIndicator();
+        chat.messages.push({
+          role: "assistant",
+          content: "حدث خطأ أثناء توليد الرد. يرجى المحاولة مرة أخرى.",
+          source: "error"
+        });
+        saveChats();
+        renderMessages();
+      } finally {
+        currentAbortController = null;
+        setGeneratingState(false);
+      }
+    }
+
+    async function callGeminiAPI(contentsHistory, kbContext = "", signal) {
+      const apiKey = customApiKey || ""; // Empty inside Canvas = automatically provided at runtime
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      let systemText = `أنت "A&M Chat"، مساعد ذكاء اصطناعي عربي متقدم وودود يشبه ChatGPT و Gemini.
+- أجب بدقة وشمولية وذكاء على أي سؤال في أي مجال (علوم، برمجة، دين، تاريخ، دراسة، كتابة، ترجمة، ترفيه).
+- استخدم تنسيق Markdown الواضح (عناوين، قوائم نقطية/مرقمة، جداول عند الحاجة، وصناديق أكواد برمجية مع تحديد اللغة مثل \`\`\`python).
+- حافظ على سياق المحادثة السابقة بالكامل.`;
+
+      if (kbContext) {
+        systemText += `\n\nمعلومات إضافية من قاعدة بيانات المستخدم قد تفيدك في الإجابة:\n${kbContext}`;
+      }
+
+      const payload = {
+        contents: contentsHistory,
+        systemInstruction: { parts: [{ text: systemText }] }
+      };
+
+      const delays = [1000, 2000, 4000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+            signal
+          });
+          if (!response.ok) {
+            if (attempt < delays.length) {
+              await new Promise(r => setTimeout(r, delays[attempt]));
+              continue;
+            }
+            return null;
+          }
+          const result = await response.json();
+          return result?.candidates?.[0]?.content?.parts?.[0]?.text || null;
+        } catch (err) {
+          if (err.name === "AbortError") throw err;
+          if (attempt < delays.length) {
+            await new Promise(r => setTimeout(r, delays[attempt]));
+          } else {
+            return null;
+          }
+        }
+      }
+      return null;
+    }
+
+    // =========================================================================
+    // 8. Knowledge Base Modal Logic (CSV/JSON Import, Browse, Add, Export)
+    // =========================================================================
+    function openKBModal() {
+      const m = document.getElementById("kbModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+      updateKBCountUI();
+      renderKBTable();
+      lucide.createIcons();
+    }
+
+    function closeKBModal() {
+      const m = document.getElementById("kbModal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
+    function switchKBTab(tab) {
+      ["browse", "import", "add"].forEach(t => {
+        document.getElementById("kbTab" + capitalize(t)).classList.toggle("hidden", t !== tab);
+        const btn = document.getElementById("tab" + capitalize(t));
+        if (t === tab) {
+          btn.classList.add("border-indigo-600", "text-indigo-600", "dark:text-indigo-400");
+          btn.classList.remove("border-transparent", "text-gray-500");
+        } else {
+          btn.classList.remove("border-indigo-600", "text-indigo-600", "dark:text-indigo-400");
+          btn.classList.add("border-transparent", "text-gray-500");
+        }
+      });
+    }
+
+    function renderKBTable() {
+      const query = normalizeArabic(document.getElementById("kbSearchInput").value);
+      const container = document.getElementById("kbListContainer");
+      const info = document.getElementById("kbFilterInfo");
+
+      let filtered = [];
+      if (!query) {
+        filtered = qaRecords.map((r, i) => ({ rec: r, idx: i })).slice(0, 50);
+        info.textContent = `عرض أول ${filtered.length} من أصل ${qaRecords.length.toLocaleString("en-US")} سؤال`;
+      } else {
+        for (let i = 0; i < qaRecords.length; i++) {
+          const r = qaRecords[i];
+          if (normalizeArabic(`${r.question} ${r.answer} ${r.category || ""}`).includes(query)) {
+            filtered.push({ rec: r, idx: i });
+            if (filtered.length >= 60) break;
+          }
+        }
+        info.textContent = `النتائج: ${filtered.length}${filtered.length === 60 ? '+' : ''}`;
+      }
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="text-center py-10 text-sm text-gray-400">لا توجد نتائج مطابقة.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(({ rec, idx }) => `
+        <div class="p-3.5 rounded-xl bg-gray-50 dark:bg-white/[0.03] border border-gray-200/80 dark:border-white/10">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0 flex-1">
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">${escapeHtml(rec.category || "عام")}</span>
+              <h4 class="font-bold text-sm mt-1 mb-1">${escapeHtml(rec.question)}</h4>
+              <p class="text-xs text-gray-600 dark:text-gray-400 leading-relaxed">${escapeHtml(rec.answer)}</p>
+            </div>
+            <button onclick="deleteQAEntry(${idx})" class="p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10" title="حذف">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      `).join("");
+      lucide.createIcons();
+    }
+
+    async function addManualQA() {
+      const q = document.getElementById("newQuestionInput").value.trim();
+      const a = document.getElementById("newAnswerInput").value.trim();
+      const c = document.getElementById("newCategoryInput").value.trim() || "عام";
+      if (!q || !a) return showToast("يرجى كتابة السؤال والإجابة", "error");
+      qaRecords.unshift({ question: q, answer: a, category: c });
+      buildSearchIndex();
+      await saveAllKBToStorage(qaRecords);
+      updateKBCountUI();
+      document.getElementById("newQuestionInput").value = "";
+      document.getElementById("newAnswerInput").value = "";
+      document.getElementById("newCategoryInput").value = "";
+      showToast("تمت إضافة السؤال بنجاح", "success");
+      switchKBTab("browse");
+      renderKBTable();
+    }
+
+    async function deleteQAEntry(idx) {
+      qaRecords.splice(idx, 1);
+      buildSearchIndex();
+      await saveAllKBToStorage(qaRecords);
+      updateKBCountUI();
+      renderKBTable();
+    }
+
+    async function clearEntireKB() {
+      if (!qaRecords.length) return;
+      const ok = await showConfirm("مسح قاعدة البيانات", "هل أنت متأكد من حذف جميع الأسئلة المخصصة؟");
+      if (!ok) return;
+      qaRecords = [];
+      buildSearchIndex();
+      await saveAllKBToStorage(qaRecords);
+      updateKBCountUI();
+      renderKBTable();
+      showToast("تم مسح قاعدة البيانات", "info");
+    }
+
+    async function resetToDefaultKB() {
+      qaRecords = DEFAULT_QA_DATA.map(r => ({ ...r }));
+      buildSearchIndex();
+      await saveAllKBToStorage(qaRecords);
+      updateKBCountUI();
+      renderKBTable();
+      showToast("تمت استعادة البيانات الافتراضية", "success");
+    }
+
+    function parseCSV(text) {
+      const rows = []; let row = []; let field = ""; let inQ = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i], next = text[i + 1];
+        if (inQ) {
+          if (ch === '"' && next === '"') { field += '"'; i++; }
+          else if (ch === '"') inQ = false;
+          else field += ch;
+        } else {
+          if (ch === '"') inQ = true;
+          else if (ch === ',') { row.push(field.trim()); field = ""; }
+          else if (ch === '\n' || ch === '\r') {
+            if (ch === '\r' && next === '\n') i++;
+            row.push(field.trim());
+            if (row.some(c => c.length > 0)) rows.push(row);
+            row = []; field = "";
+          } else field += ch;
+        }
+      }
+      if (field.length > 0 || row.length > 0) { row.push(field.trim()); if (row.some(c => c.length > 0)) rows.push(row); }
+      return rows;
+    }
+
+    function detectKey(obj, cands) {
+      const keys = Object.keys(obj);
+      for (const c of cands) { const f = keys.find(k => k.trim().toLowerCase() === c.toLowerCase()); if (f) return f; }
+      return null;
+    }
+
+    async function handleFileImport(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const mode = document.querySelector('input[name="importMode"]:checked').value;
+      const box = document.getElementById("importProgressBox");
+      const bar = document.getElementById("importProgressBar");
+      const pct = document.getElementById("importProgressPercent");
+      const txt = document.getElementById("importProgressText");
+      box.classList.remove("hidden");
+      bar.style.width = "15%"; pct.textContent = "15%"; txt.textContent = `قراءة ${file.name}...`;
+
+      try {
+        const content = await file.text();
+        bar.style.width = "45%"; pct.textContent = "45%"; txt.textContent = "تحليل البيانات...";
+        await new Promise(r => setTimeout(r, 20));
+        let parsed = [];
+        if (file.name.toLowerCase().endsWith(".json")) {
+          const raw = JSON.parse(content);
+          const arr = Array.isArray(raw) ? raw : (raw.data || raw.questions || raw.qa || []);
+          for (const item of arr) {
+            if (!item || typeof item !== "object") continue;
+            const qK = detectKey(item, ["question", "q", "سؤال", "السؤال"]);
+            const aK = detectKey(item, ["answer", "a", "إجابة", "الاجابة", "الإجابة", "الجواب"]);
+            const cK = detectKey(item, ["category", "cat", "tag", "تصنيف", "التصنيف"]);
+            if (qK && aK && item[qK] && item[aK]) {
+              parsed.push({ question: String(item[qK]).trim(), answer: String(item[aK]).trim(), category: cK && item[cK] ? String(item[cK]).trim() : "مستورد" });
+            }
+          }
+        } else {
+          const rows = parseCSV(content);
+          if (rows.length > 1) {
+            const headers = rows[0].map(h => h.replace(/^\uFEFF/, "").trim().toLowerCase());
+            let qI = headers.findIndex(h => ["question", "q", "سؤال", "السؤال"].includes(h));
+            let aI = headers.findIndex(h => ["answer", "a", "إجابة", "الاجابة", "الإجابة", "الجواب"].includes(h));
+            let cI = headers.findIndex(h => ["category", "cat", "tag", "تصنيف", "التصنيف"].includes(h));
+            let start = 1;
+            if (qI === -1 || aI === -1) { qI = 0; aI = 1; cI = headers.length >= 3 ? 2 : -1; start = 0; }
+            for (let i = start; i < rows.length; i++) {
+              const r = rows[i];
+              if (r[qI] && r[aI]) parsed.push({ question: r[qI], answer: r[aI], category: cI >= 0 && r[cI] ? r[cI] : "مستورد" });
+            }
+          }
+        }
+        if (!parsed.length) throw new Error("لم يتم العثور على أسئلة صالحة في الملف.");
+
+        bar.style.width = "80%"; pct.textContent = "80%"; txt.textContent = `فهرسة وحفظ ${parsed.length.toLocaleString("en-US")} سؤال...`;
+        qaRecords = mode === "replace" ? parsed : qaRecords.concat(parsed);
+        buildSearchIndex();
+        await saveAllKBToStorage(qaRecords);
+        updateKBCountUI();
+        bar.style.width = "100%"; pct.textContent = "100%"; txt.textContent = "اكتمل الاستيراد!";
+        showToast(`تم استيراد ${parsed.length.toLocaleString("en-US")} سؤال بنجاح!`, "success");
+        setTimeout(() => { box.classList.add("hidden"); switchKBTab("browse"); renderKBTable(); }, 600);
+      } catch (err) {
+        box.classList.add("hidden");
+        showToast(err.message || "خطأ في قراءة الملف", "error");
+      } finally {
+        event.target.value = "";
+      }
+    }
+
+    function downloadCSVTemplate() {
+      const csv = "\uFEFFquestion,answer,category\n\"ما هو A&M Chat؟\",\"مساعد ذكي متطور\",\"عام\"\n";
+      triggerDownload(csv, "AM_Chat_Template.csv", "text/csv;charset=utf-8;");
+    }
+
+    function exportKB(format) {
+      if (!qaRecords.length) return showToast("قاعدة البيانات فارغة", "error");
+      if (format === "json") {
+        triggerDownload(JSON.stringify(qaRecords.map(({ question, answer, category }) => ({ question, answer, category })), null, 2), "AM_Chat_DB.json", "application/json;charset=utf-8;");
+      } else {
+        const esc = s => `"${String(s || "").replace(/"/g, '""')}"`;
+        const lines = ["question,answer,category", ...qaRecords.map(r => `${esc(r.question)},${esc(r.answer)},${esc(r.category || "عام")}`)];
+        triggerDownload("\uFEFF" + lines.join("\n"), "AM_Chat_DB.csv", "text/csv;charset=utf-8;");
+      }
+      showToast(`تم التصدير (${format.toUpperCase()})`, "success");
+    }
+
+    function triggerDownload(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================================
+    // 9. Utilities
+    // =========================================================================
+    function copyMessage(idx) {
+      const chat = chats.find(c => c.id === currentChatId);
+      if (!chat || !chat.messages[idx]) return;
+      copyToClipboard(chat.messages[idx].content, () => showToast("تم نسخ الرسالة", "success"));
+    }
+
+    function copyToClipboard(text, onDone) {
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); if (onDone) onDone(); } catch { showToast("تعذر النسخ", "error"); }
+      document.body.removeChild(ta);
+    }
+
+    function showToast(msg, type = "info") {
+      const c = document.getElementById("toastContainer");
+      const t = document.createElement("div");
+      const colors = { success: "bg-emerald-600 text-white", error: "bg-red-600 text-white", info: "bg-gray-900 dark:bg-white text-white dark:text-gray-900" };
+      t.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold animate-fade-up ${colors[type] || colors.info}`;
+      t.textContent = msg; c.appendChild(t);
+      setTimeout(() => { t.style.opacity = "0"; t.style.transition = "opacity .25s"; setTimeout(() => t.remove(), 250); }, 2600);
+    }
+
+    let confirmResolver = null;
+    function showConfirm(title, message) {
+      document.getElementById("confirmTitle").textContent = title;
+      document.getElementById("confirmMessage").textContent = message;
+      const m = document.getElementById("confirmModal");
+      m.classList.remove("hidden"); m.classList.add("flex");
+      return new Promise(res => confirmResolver = res);
+    }
+    function resolveConfirm(res) {
+      const m = document.getElementById("confirmModal");
+      m.classList.add("hidden"); m.classList.remove("flex");
+      if (confirmResolver) { confirmResolver(res); confirmResolver = null; }
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function capitalize(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+    // =========================================================================
+    // 10. Init
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", async () => {
+      loadAppState();
+      lucide.createIcons();
+      try {
+        const stored = await loadKBFromStorage();
+        if (stored && stored.length > 0) qaRecords = stored;
+        else { qaRecords = DEFAULT_QA_DATA.map(r => ({ ...r })); await saveAllKBToStorage(qaRecords); }
+      } catch {
+        qaRecords = DEFAULT_QA_DATA.map(r => ({ ...r }));
+      }
+      buildSearchIndex();
+      updateKBCountUI();
+      renderHistory();
+      renderMessages();
+    });
+  </script>
+</body>
+</html>
