@@ -218,7 +218,12 @@
       inputEl.value = ""; sendBtn.disabled = genImgBtn.disabled = true;
       try {
         const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode: "image", prompt }) });
-        const data = await res.json(); if (!res.ok) throw new Error(data.error || "فشل توليد الصورة");
+       const data = await res.json();
+        if (data.fallbackPrompt && data.reply) {
+          s.messages.push({ role: "assistant", content: data.reply });
+          return;
+        }
+        if (!res.ok) throw new Error(data.error || "فشل توليد الصورة");
         s.messages.push({ role: "assistant", content: "تم توليد الصورة:", imageUrl: data.image });
       } catch (e) { s.messages.push({ role: "assistant", content: "تعذر توليد الصورة: " + e.message, isError: true }); }
       finally { save(sessions); renderMessages(); sendBtn.disabled = genImgBtn.disabled = false; }
