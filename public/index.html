@@ -8,53 +8,35 @@
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://a-m-chat.vercel.app/" />
   <meta name="theme-color" content="#0b1224" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%232563eb'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='url(%23g)'/%3E%3Ctext x='64' y='78' text-anchor='middle' font-size='44' font-family='Arial' font-weight='bold' fill='white'%3EA%26M%3C/text%3E%3C/svg%3E" />
   <link rel="manifest" href="/manifest.json" />
 
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "A&M Chat",
-    "url": "https://a-m-chat.vercel.app/",
-    "inLanguage": "ar",
-    "author": [
-      { "@type": "Person", "name": "عبدالحليم عماد المزين" },
-      { "@type": "Person", "name": "ملك احمد الزنقلي" }
-    ]
-  }
-  </script>
-
-  <!-- مكتبة KaTeX لعرض المعادلات والرموز الرياضية -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 
   <style>
     :root {
-      --bg: #070b14;
-      --panel: #0f172a;
-      --panel-2: #182338;
-      --border: rgba(148, 163, 184, 0.22);
-      --text: #f8fafc;
-      --muted: #94a3b8;
+      --bg: #0b0f17;
+      --panel: #111827;
+      --panel-2: #1f2937;
+      --border: rgba(148, 163, 184, 0.2);
+      --text: #f9fafb;
+      --muted: #9ca3af;
       --user: #2563eb;
-      --bot: #121c2e;
+      --bot: #161f30;
       --accent: #16a34a;
       --purple: #7c3aed;
       --danger: #dc2626;
     }
-
     body.light {
-      --bg: #f1f5f9;
+      --bg: #f8fafc;
       --panel: #ffffff;
-      --panel-2: #e2e8f0;
-      --border: rgba(15, 23, 42, 0.14);
+      --panel-2: #f1f5f9;
+      --border: rgba(15, 23, 42, 0.12);
       --text: #0f172a;
-      --muted: #475569;
-      --bot: #e2e8f0;
+      --muted: #64748b;
+      --bot: #f1f5f9;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
@@ -62,58 +44,13 @@
       color: var(--text);
       height: 100dvh;
       display: flex;
-      flex-direction: column;
       overflow: hidden;
     }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
 
-    header {
-      background: var(--panel);
-      border-bottom: 1px solid var(--border);
-      padding: 10px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .logo {
-      width: 36px; height: 36px; border-radius: 10px;
-      background: linear-gradient(135deg, var(--user), var(--purple));
-      display: grid; place-items: center; font-weight: 800; font-size: 13px; color: #fff;
-    }
-    .brand h1 { font-size: 16px; line-height: 1.2; }
-    .brand p { font-size: 11px; color: var(--muted); }
-
-    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    button {
-      font-family: inherit;
-      cursor: pointer;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--text);
-      padding: 7px 12px;
-      border-radius: 10px;
-      font-size: 13px;
-      transition: opacity 0.15s, background 0.15s;
-    }
-    button:hover:not(:disabled) { opacity: 0.9; }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-green { background: var(--accent); border-color: transparent; font-weight: 600; color: #fff; }
-    .btn-purple { background: var(--purple); border-color: transparent; font-weight: 600; color: #fff; }
-    .btn-danger { background: rgba(220, 38, 38, 0.2); border-color: rgba(220, 38, 38, 0.5); color: #fca5a5; }
-    body.light .btn-danger { color: #991b1b; }
-    .btn-toggle.active { background: var(--user); border-color: transparent; color: #fff; }
-
-    .layout {
-      flex: 1;
-      display: flex;
-      overflow: hidden;
-      min-height: 0;
-    }
-
+    /* الشريط الجانبي */
     aside {
-      width: 260px;
+      width: 275px;
       background: var(--panel);
       border-left: 1px solid var(--border);
       display: flex;
@@ -122,315 +59,270 @@
       gap: 10px;
       flex-shrink: 0;
     }
-    html[dir="ltr"] aside {
-      border-left: none;
-      border-right: 1px solid var(--border);
+    html[dir="ltr"] aside { border-left: none; border-right: 1px solid var(--border); }
+    .side-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .brand-mini { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; }
+    .logo {
+      width: 30px; height: 30px; border-radius: 9px;
+      background: linear-gradient(135deg, var(--user), var(--purple));
+      display: grid; place-items: center; color: #fff; font-size: 11px; font-weight: 800;
     }
-    aside h2 { font-size: 13px; color: var(--muted); }
-    #searchChats {
-      width: 100%;
-      padding: 8px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 12px;
-      outline: none;
+    .icon-btn {
+      background: transparent; border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 8px; cursor: pointer; font-size: 13px;
     }
-    #sessionsList {
-      flex: 1;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+    .new-chat-row { display: flex; gap: 6px; }
+    .new-chat-btn {
+      flex: 1; text-align: start; background: var(--panel-2); border: 1px solid var(--border);
+      padding: 9px 11px; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 600;
     }
-    .session-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      padding: 8px 10px;
-      border-radius: 8px;
+    .incognito-btn.active { background: #312e81; border-color: #818cf8; color: #fff; }
+    .search-box {
+      width: 100%; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 9px; padding: 7px 10px; font-size: 12px; outline: none;
+    }
+    .side-scroll { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    .sec-title { font-size: 11px; color: var(--muted); padding: 0 4px; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; }
+    .nav-list, .chat-list { display: flex; flex-direction: column; gap: 3px; }
+    .nav-item, .chat-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 7px 9px; border-radius: 8px; cursor: pointer; font-size: 13px;
       border: 1px solid transparent;
-      background: var(--panel-2);
-      cursor: pointer;
-      font-size: 13px;
     }
-    .session-item.active {
-      border-color: var(--user);
-      background: rgba(37, 99, 235, 0.18);
+    .nav-item:hover, .chat-item:hover { background: var(--panel-2); }
+    .chat-item.active { background: var(--panel-2); border-color: var(--user); }
+    .chat-title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .chat-actions { display: flex; gap: 2px; }
+    .mini-act { background: transparent; border: none; cursor: pointer; font-size: 11px; opacity: 0.7; padding: 2px 4px; }
+    .mini-act:hover { opacity: 1; }
+    .side-footer {
+      border-top: 1px solid var(--border); padding-top: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .session-title {
-      flex: 1;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .session-del {
-      padding: 2px 6px;
-      font-size: 12px;
-      background: transparent;
-      border: none;
-      color: var(--muted);
-    }
-    .session-del:hover { color: #f87171; }
+    .profile-pill { display: flex; flex-direction: column; font-size: 12px; overflow: hidden; }
+    .profile-pill small { color: var(--muted); font-size: 10px; }
 
-    .credits {
-      font-size: 11px;
-      color: var(--muted);
-      border-top: 1px solid var(--border);
-      padding-top: 8px;
-      line-height: 1.5;
+    /* المساحة الرئيسية */
+    .main-wrap { flex: 1; display: flex; flex-direction: column; min-width: 0; position: relative; }
+    header {
+      padding: 10px 16px; border-bottom: 1px solid var(--border);
+      background: var(--panel); display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
-
-    main {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-      overflow: hidden;
+    .temp-banner {
+      display: none; background: #312e81; color: #e0e7ff;
+      padding: 6px 14px; font-size: 12px; text-align: center;
     }
-
+    body.incognito .temp-banner { display: block; }
     #messages {
-      flex: 1;
-      overflow-y: auto;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+      flex: 1; overflow-y: auto; padding: 20px;
+      display: flex; flex-direction: column; gap: 14px;
     }
-
+    .center-hero {
+      margin: auto; text-align: center; max-width: 680px; width: 100%;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .center-hero h1 { font-size: 28px; font-weight: 600; }
     .msg {
-      max-width: 82%;
-      padding: 12px 14px;
-      border-radius: 14px;
-      line-height: 1.7;
-      font-size: 1em;
-      word-wrap: break-word;
-      border: 1px solid var(--border);
-      position: relative;
+      max-width: 82%; padding: 12px 15px; border-radius: 14px;
+      line-height: 1.7; border: 1px solid var(--border); white-space: pre-wrap; word-wrap: break-word;
     }
-    .msg.user {
-      align-self: flex-start;
-      background: var(--user);
-      color: #fff;
-      border-color: transparent;
-      border-bottom-right-radius: 4px;
-    }
-    .msg.assistant {
-      align-self: flex-end;
-      background: var(--bot);
-      border-bottom-left-radius: 4px;
-    }
+    .msg.user { align-self: flex-start; background: var(--user); color: #fff; border-color: transparent; }
+    .msg.assistant { align-self: flex-end; background: var(--bot); }
     .msg.error { border-color: var(--danger); color: #fca5a5; }
-    .msg img {
-      max-width: 100%;
-      max-height: 320px;
-      border-radius: 10px;
-      margin-top: 8px;
-      display: block;
+    .msg img { max-width: 100%; max-height: 320px; border-radius: 10px; margin-top: 8px; display: block; }
+    .sources-box { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+    .source-chip {
+      font-size: 11px; padding: 4px 8px; border-radius: 999px;
+      background: var(--panel-2); border: 1px solid var(--border); text-decoration: none;
     }
-    .msg-content { white-space: pre-wrap; }
-    .katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; direction: ltr; }
-    .katex { direction: ltr; unicode-bidi: isolate; }
+    .msg-actions { margin-top: 8px; display: flex; gap: 6px; justify-content: flex-end; }
+    .copy-btn { font-size: 11px; padding: 3px 8px; border-radius: 7px; border: 1px solid var(--border); background: var(--panel-2); cursor: pointer; }
 
-    .msg-actions {
-      margin-top: 8px;
-      display: flex;
-      justify-content: flex-end;
-      gap: 6px;
+    /* صندوق الإدخال وقائمة الأدوات */
+    .composer-area { padding: 10px 16px 16px; max-width: 860px; width: 100%; margin: 0 auto; position: relative; }
+    .active-modes { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+    .mode-badge {
+      font-size: 11px; padding: 3px 9px; border-radius: 999px;
+      background: var(--panel-2); border: 1px solid var(--user); display: inline-flex; align-items: center; gap: 5px;
     }
-    .copy-btn {
-      font-size: 11px;
-      padding: 3px 8px;
-      background: rgba(148, 163, 184, 0.16);
+    .composer {
+      display: flex; align-items: flex-end; gap: 8px;
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 22px; padding: 8px 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
     }
-
-    .empty-state {
-      margin: auto;
-      text-align: center;
-      color: var(--muted);
-      padding: 20px;
-    }
-    .empty-state h2 { color: var(--text); margin-bottom: 6px; font-size: 20px; }
-
-    .math-bar {
-      display: flex;
-      gap: 6px;
-      padding: 6px 12px 0;
-      overflow-x: auto;
-      background: var(--panel);
-      border-top: 1px solid var(--border);
-    }
-    .math-chip {
-      font-size: 12px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--panel-2);
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    #previewBar {
-      display: none;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 12px;
-      background: var(--panel);
-      border-top: 1px solid var(--border);
-      font-size: 12px;
-    }
-    #previewImg { height: 42px; border-radius: 6px; }
-
-    form#chatForm {
-      display: flex;
-      gap: 8px;
-      padding: 10px 12px;
-      background: var(--panel);
-      align-items: flex-end;
+    .plus-btn {
+      width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border);
+      background: var(--panel-2); cursor: pointer; font-size: 18px; flex-shrink: 0;
     }
     textarea#input {
-      flex: 1;
-      resize: none;
-      max-height: 120px;
-      min-height: 42px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 14px;
-      outline: none;
+      flex: 1; background: transparent; border: none; outline: none;
+      resize: none; max-height: 140px; min-height: 34px; padding: 6px 4px; font-size: 14px;
+    }
+    .tool-pill {
+      background: transparent; border: 1px solid var(--border); border-radius: 999px;
+      padding: 6px 10px; font-size: 12px; cursor: pointer; white-space: nowrap;
+    }
+    .tool-pill.active { background: rgba(37, 99, 235, 0.22); border-color: var(--user); }
+    .send-circle {
+      width: 36px; height: 36px; border-radius: 50%; border: none;
+      background: var(--user); color: #fff; cursor: pointer; font-weight: 700; flex-shrink: 0;
     }
 
-    /* نافذة الإعدادات */
+    /* قائمة + المنبثقة */
+    .tools-popover {
+      position: absolute; bottom: 72px; inset-inline-start: 16px;
+      width: 330px; max-height: 380px; overflow-y: auto;
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 16px; padding: 6px; display: none; flex-direction: column; gap: 2px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); z-index: 50;
+    }
+    .tools-popover.open { display: flex; }
+    .pop-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border-radius: 10px; background: transparent; border: none;
+      cursor: pointer; text-align: start; width: 100%;
+    }
+    .pop-item:hover { background: var(--panel-2); }
+    .pop-item strong { display: block; font-size: 13px; }
+    .pop-item small { color: var(--muted); font-size: 11px; }
+
+    /* نوافذ Sketch والإعدادات */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65);
-      display: none; align-items: center; justify-content: center;
-      z-index: 1000; padding: 16px;
+      display: none; align-items: center; justify-content: center; z-index: 1000; padding: 16px;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      background: var(--panel); border: 1px solid var(--border);
-      border-radius: 16px; width: 100%; max-width: 680px; max-height: 85vh;
-      display: flex; flex-direction: column; overflow: hidden;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+      width: 100%; max-width: 680px; max-height: 85vh; display: flex; flex-direction: column; overflow: hidden;
     }
-    .modal-header {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 14px 18px; border-bottom: 1px solid var(--border);
-    }
-    .modal-header h3 { font-size: 16px; }
-    .modal-body { display: flex; flex: 1; min-height: 320px; overflow: hidden; }
-    .modal-tabs {
-      width: 170px; border-left: 1px solid var(--border);
-      padding: 10px; display: flex; flex-direction: column; gap: 6px;
-      background: rgba(0, 0, 0, 0.12);
-    }
-    html[dir="ltr"] .modal-tabs { border-left: none; border-right: 1px solid var(--border); }
-    .tab-btn {
-      text-align: start; background: transparent; border: none;
-      padding: 9px 12px; border-radius: 8px; color: var(--muted); font-size: 13px;
-    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--border); }
+    .modal-body { display: flex; flex: 1; overflow: hidden; min-height: 300px; }
+    .modal-tabs { width: 165px; border-left: 1px solid var(--border); padding: 10px; display: flex; flex-direction: column; gap: 4px; }
+    .tab-btn { text-align: start; background: transparent; border: none; padding: 9px 12px; border-radius: 8px; cursor: pointer; color: var(--muted); }
     .tab-btn.active { background: var(--panel-2); color: var(--text); font-weight: 600; }
-    .modal-content { flex: 1; padding: 16px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
-    .tab-pane { display: none; flex-direction: column; gap: 14px; }
+    .modal-content { flex: 1; padding: 16px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    .tab-pane { display: none; flex-direction: column; gap: 12px; }
     .tab-pane.active { display: flex; }
-    .setting-row {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
-      flex-wrap: wrap;
-    }
-    .setting-row label { font-size: 13px; font-weight: 600; }
-    .setting-row small { display: block; font-size: 11px; color: var(--muted); font-weight: 400; }
-    .setting-row select, .setting-row input[type="text"], .setting-row input[type="email"] {
-      background: var(--bg); color: var(--text); border: 1px solid var(--border);
-      padding: 7px 10px; border-radius: 8px; font-size: 13px; min-width: 180px;
-    }
+    .setting-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+    .setting-row select, .setting-row input { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; min-width: 180px; }
+    canvas#sketchCanvas { background: #ffffff; border-radius: 12px; border: 1px solid var(--border); width: 100%; height: 320px; touch-action: none; }
 
-    @media (max-width: 760px) {
-      .layout { flex-direction: column-reverse; }
-      aside {
-        width: 100%;
-        max-height: 150px;
-        border-left: none;
-        border-right: none;
-        border-top: 1px solid var(--border);
-      }
-      .msg { max-width: 94%; }
-    }
-    @media (max-width: 600px) {
-      .modal-body { flex-direction: column; }
-      .modal-tabs { width: 100%; flex-direction: row; overflow-x: auto; border-left: none; border-right: none; border-bottom: 1px solid var(--border); }
+    @media (max-width: 780px) {
+      aside { position: fixed; inset-y: 0; inset-inline-start: 0; z-index: 200; transform: translateX(100%); transition: transform 0.2s; }
+      html[dir="ltr"] aside { transform: translateX(-100%); }
+      aside.open { transform: translateX(0); }
     }
   </style>
 </head>
 <body>
+  <aside id="sidebar">
+    <div class="side-top">
+      <div class="brand-mini"><span class="logo">A&M</span><span>A&M Chat</span></div>
+      <button type="button" class="icon-btn" id="closeSideBtn" title="إخفاء">◫</button>
+    </div>
 
-  <header>
-    <div class="brand">
-      <div class="logo">A&M</div>
+    <div class="new-chat-row">
+      <button type="button" class="new-chat-btn" id="newChatBtn">+ New chat</button>
+      <button type="button" class="icon-btn incognito-btn" id="incognitoBtn" title="محادثة متخفية (لا تُحفظ)">🕵️</button>
+    </div>
+
+    <input id="searchChats" class="search-box" type="search" placeholder="Search chats..." />
+
+    <div class="side-scroll">
+      <div class="nav-list">
+        <div class="nav-item" data-action="images">🖼️ Images</div>
+        <div class="nav-item" data-action="library">📚 Library</div>
+        <div class="nav-item" data-action="projects">+ New Project</div>
+      </div>
+
       <div>
-        <h1>A&M Chat</h1>
-        <p>تطوير: عبدالحليم عماد المزين & ملك احمد الزنقلي</p>
+        <div class="sec-title"><span>Pinned</span></div>
+        <div id="pinnedList" class="chat-list"></div>
+      </div>
+
+      <div>
+        <div class="sec-title"><span>Projects</span></div>
+        <div id="projectsList" class="chat-list"></div>
+      </div>
+
+      <div>
+        <div class="sec-title"><span>Recents</span></div>
+        <div id="recentsList" class="chat-list"></div>
       </div>
     </div>
-    <div class="header-actions">
-      <button id="deepBtn" type="button" class="btn-toggle">تفكير عميق: مغلق</button>
-      <button id="newChatBtn" type="button" class="btn-green">+ محادثة جديدة</button>
-      <button id="clearAllBtn" type="button" class="btn-danger">مسح السجل</button>
-      <button id="settingsBtn" type="button">⚙️ الإعدادات</button>
+
+    <div class="side-footer">
+      <div class="profile-pill">
+        <strong id="sideAccName">Guest</strong>
+        <small id="sideAccPlan">Free</small>
+      </div>
+      <button type="button" class="icon-btn" id="settingsBtn">⚙️</button>
     </div>
-  </header>
+  </aside>
 
-  <div class="layout">
-    <aside>
-      <h2>المحادثات المحفوظة</h2>
-      <input id="searchChats" type="search" placeholder="ابحث في المحادثات..." />
-      <div id="sessionsList"></div>
-      <div class="credits">
-        صُنّاع A&M Chat:<br />
-        عبدالحليم عماد المزين • ملك احمد الزنقلي
+  <div class="main-wrap">
+    <div class="temp-banner">🕵️ محادثة متخفية — لن يتم حفظ هذه الرسائل في السجل أو الـ localStorage</div>
+    <header>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button type="button" class="icon-btn" id="openSideBtn">☰</button>
+        <strong id="activeTitle">New chat</strong>
       </div>
-    </aside>
-
-    <main>
-      <div id="messages"></div>
-
-      <div class="math-bar" aria-label="رموز رياضية سريعة">
-        <button type="button" class="math-chip" data-ins="$\frac{a}{b}$">كسر a/b</button>
-        <button type="button" class="math-chip" data-ins="$\sqrt{x}$">جذر √</button>
-        <button type="button" class="math-chip" data-ins="$x^2$">أس x²</button>
-        <button type="button" class="math-chip" data-ins="$\int x\,dx$">تكامل ∫</button>
-        <button type="button" class="math-chip" data-ins="$\sum_{i=1}^n$">مجموع Σ</button>
-        <button type="button" class="math-chip" data-ins="$\pi$">π</button>
-        <button type="button" class="math-chip" data-ins="$\theta$">θ</button>
-        <button type="button" class="math-chip" data-ins="$\neq$">≠</button>
-        <button type="button" class="math-chip" data-ins="$\pm$">±</button>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="icon-btn" id="clearAllBtn">Clear</button>
       </div>
+    </header>
 
-      <div id="previewBar">
-        <img id="previewImg" alt="معاينة الصورة" />
-        <span>صورة جاهزة للإرسال</span>
-        <button type="button" id="removeImgBtn" class="btn-danger" style="padding:3px 8px;font-size:11px;">إزالة</button>
+    <div id="messages"></div>
+
+    <div class="composer-area">
+      <div id="activeModes" class="active-modes"></div>
+
+      <div id="toolsPopover" class="tools-popover">
+        <button type="button" class="pop-item" data-tool="attach"><div><strong>Add photos & files</strong><small>Upload from device</small></div><span>📎</span></button>
+        <button type="button" class="pop-item" data-tool="library"><div><strong>Add from library</strong><small>Saved images</small></div><span>🖼️</span></button>
+        <button type="button" class="pop-item" data-tool="image"><div><strong>Create image</strong><small>Visualize anything</small></div><span>🎨</span></button>
+        <button type="button" class="pop-item" data-tool="web"><div><strong>Web search</strong><small>Real-time info & sources</small></div><span>🌐</span></button>
+        <button type="button" class="pop-item" data-tool="project"><div><strong>Work in a project</strong><small>Assign chat to project</small></div><span>📁</span></button>
+        <button type="button" class="pop-item" data-tool="research"><div><strong>Deep research</strong><small>Detailed structured report</small></div><span>🔭</span></button>
+        <button type="button" class="pop-item" data-tool="sketch"><div><strong>Sketch</strong><small>Draw and attach image</small></div><span>✏️</span></button>
+        <button type="button" class="pop-item" data-tool="think"><div><strong>Thinking</strong><small>For detailed answers</small></div><span>🧠</span></button>
       </div>
 
-      <form id="chatForm">
+      <form id="chatForm" class="composer">
         <input type="file" id="imageInput" accept="image/*" hidden />
-        <button type="button" id="attachBtn" title="إرفاق صورة">صورة</button>
-        <button type="button" id="genImgBtn" class="btn-purple" title="توليد صورة">توليد صورة</button>
-        <textarea id="input" rows="1" placeholder="اكتب رسالتك أو وصف الصورة..."></textarea>
-        <button type="submit" id="sendBtn" class="btn-green">إرسال</button>
+        <button type="button" id="plusBtn" class="plus-btn" title="الأدوات">+</button>
+        <textarea id="input" rows="1" placeholder="What's on your mind today?"></textarea>
+        <button type="button" id="thinkPill" class="tool-pill">🧠 Think</button>
+        <button type="button" id="micBtn" class="tool-pill" title="تحدث بالصوت">🎙️</button>
+        <button type="submit" id="sendBtn" class="send-circle">↑</button>
       </form>
-    </main>
+    </div>
   </div>
 
-  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <!-- نافذة Sketch -->
+  <div id="sketchModal" class="modal-backdrop">
+    <div class="modal" style="max-width:540px;">
+      <div class="modal-header">
+        <strong>Sketch — ارسم وأرفق الصورة</strong>
+        <button type="button" class="icon-btn" id="closeSketchBtn">✕</button>
+      </div>
+      <div class="modal-content">
+        <canvas id="sketchCanvas" width="500" height="320"></canvas>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button type="button" class="icon-btn" id="clearSketchBtn">مسح</button>
+          <button type="button" class="icon-btn" id="useSketchBtn" style="background:var(--user);color:#fff;">إرفاق الرسمة</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة الإعدادات (25 لغة + الحساب + البيانات) -->
+  <div id="settingsModal" class="modal-backdrop">
     <div class="modal">
       <div class="modal-header">
-        <h3 id="t_settings_title">الإعدادات</h3>
-        <button type="button" id="closeSettingsBtn">✕</button>
+        <strong id="t_settings_title">الإعدادات</strong>
+        <button type="button" class="icon-btn" id="closeSettingsBtn">✕</button>
       </div>
       <div class="modal-body">
         <div class="modal-tabs">
@@ -441,70 +333,21 @@
         </div>
         <div class="modal-content">
           <div class="tab-pane active" data-pane="general">
-            <div class="setting-row">
-              <div><label for="langSelect" id="t_lang_label">اللغة</label><small id="t_lang_desc">تغيير لغة الواجهة واتجاه النص ورد الذكاء الاصطناعي</small></div>
-              <select id="langSelect"></select>
-            </div>
-            <div class="setting-row">
-              <div><label for="themeSelect" id="t_theme_label">المظهر</label><small id="t_theme_desc">اختر الوضع الداكن أو الفاتح</small></div>
-              <select id="themeSelect">
-                <option value="dark">داكن (Dark)</option>
-                <option value="light">فاتح (Light)</option>
-              </select>
-            </div>
-            <div class="setting-row">
-              <div><label for="fontSizeSelect" id="t_font_label">حجم الخط</label></div>
-              <select id="fontSizeSelect">
-                <option value="13px">صغير</option>
-                <option value="14px" selected>متوسط</option>
-                <option value="16px">كبير</option>
-              </select>
-            </div>
+            <div class="setting-row"><label for="langSelect">اللغة (25)</label><select id="langSelect"></select></div>
+            <div class="setting-row"><label for="themeSelect">المظهر</label><select id="themeSelect"><option value="dark">Dark</option><option value="light">Light</option></select></div>
+            <div class="setting-row"><label for="fontSizeSelect">حجم الخط</label><select id="fontSizeSelect"><option value="13px">Small</option><option value="14px" selected>Medium</option><option value="16px">Large</option></select></div>
           </div>
-
           <div class="tab-pane" data-pane="account">
-            <div class="setting-row">
-              <div><label for="accName">الاسم</label><small>يُحفظ محلياً على جهازك</small></div>
-              <input type="text" id="accName" placeholder="اكتب اسمك..." />
-            </div>
-            <div class="setting-row">
-              <div><label for="accEmail">البريد الإلكتروني</label></div>
-              <input type="email" id="accEmail" placeholder="name@example.com" />
-            </div>
-            <div class="setting-row">
-              <div><label>حالة الحساب</label><small id="accStatus">ضيف (غير مسجل)</small></div>
-              <button type="button" id="saveAccBtn" class="btn-green">حفظ الحساب</button>
-            </div>
-            <div class="setting-row" style="border:none;">
-              <div><label>تسجيل الخروج</label><small>يمسح بيانات الحساب المحلي فقط</small></div>
-              <button type="button" id="logoutAccBtn" class="btn-danger">خروج</button>
-            </div>
+            <div class="setting-row"><label for="accName">الاسم</label><input type="text" id="accName" placeholder="عماد المزين" /></div>
+            <div class="setting-row"><label for="accEmail">البريد</label><input type="email" id="accEmail" placeholder="name@example.com" /></div>
+            <div style="display:flex;gap:8px;"><button type="button" class="icon-btn" id="saveAccBtn">حفظ</button><button type="button" class="icon-btn" id="logoutAccBtn">خروج</button></div>
           </div>
-
           <div class="tab-pane" data-pane="data">
-            <div class="setting-row">
-              <div><label>تصدير المحادثات (JSON)</label><small>حفظ نسخة احتياطية على جهازك</small></div>
-              <button type="button" id="exportDataBtn">تصدير</button>
-            </div>
-            <div class="setting-row">
-              <div><label>استيراد المحادثات</label><small>استرجاع نسخة JSON محفوظة</small></div>
-              <input type="file" id="importFile" accept=".json" hidden />
-              <button type="button" id="importDataBtn">استيراد</button>
-            </div>
-            <div class="setting-row" style="border:none;">
-              <div><label>مسح جميع المحادثات</label><small>لا يمكن التراجع بعد المسح</small></div>
-              <button type="button" id="wipeDataBtn" class="btn-danger">مسح الكل</button>
-            </div>
+            <div class="setting-row"><label>تصدير JSON</label><button type="button" class="icon-btn" id="exportDataBtn">تصدير</button></div>
+            <div class="setting-row"><label>استيراد JSON</label><input type="file" id="importFile" accept=".json" hidden /><button type="button" class="icon-btn" id="importDataBtn">استيراد</button></div>
           </div>
-
           <div class="tab-pane" data-pane="about">
-            <div class="setting-row" style="border:none;">
-              <div>
-                <label>A&M Chat</label>
-                <small>تطوير: عبدالحليم عماد المزين وملك احمد الزنقلي</small>
-                <small style="margin-top:6px;">يدعم المعادلات الرياضية (KaTeX)، تعدد المحادثات، 25 لغة، تحليل الصور وتوليدها.</small>
-              </div>
-            </div>
+            <p style="font-size:13px;line-height:1.7;">A&M Chat — تطوير: عبدالحليم عماد المزين وملك احمد الزنقلي.</p>
           </div>
         </div>
       </div>
@@ -512,91 +355,57 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "am_chat_sessions_v1";
-    const SETTINGS_KEY = "am_chat_settings_v1";
-
+    const STORAGE_KEY = "am_chat_v2_state";
+    const SETTINGS_KEY = "am_chat_v2_settings";
     const LANGUAGES = [
-      { code: "ar", name: "العربية (Arabic)", dir: "rtl" },
-      { code: "en", name: "English", dir: "ltr" },
-      { code: "fr", name: "Français (French)", dir: "ltr" },
-      { code: "es", name: "Español (Spanish)", dir: "ltr" },
-      { code: "de", name: "Deutsch (German)", dir: "ltr" },
-      { code: "it", name: "Italiano (Italian)", dir: "ltr" },
-      { code: "pt", name: "Português (Portuguese)", dir: "ltr" },
-      { code: "ru", name: "Русский (Russian)", dir: "ltr" },
-      { code: "tr", name: "Türkçe (Turkish)", dir: "ltr" },
-      { code: "zh", name: "中文 (Chinese)", dir: "ltr" },
-      { code: "ja", name: "日本語 (Japanese)", dir: "ltr" },
-      { code: "ko", name: "한국어 (Korean)", dir: "ltr" },
-      { code: "hi", name: "हिन्दी (Hindi)", dir: "ltr" },
-      { code: "ur", name: "اردو (Urdu)", dir: "rtl" },
-      { code: "fa", name: "فارسی (Persian)", dir: "rtl" },
-      { code: "he", name: "עברית (Hebrew)", dir: "rtl" },
-      { code: "id", name: "Bahasa Indonesia", dir: "ltr" },
-      { code: "ms", name: "Bahasa Melayu", dir: "ltr" },
-      { code: "th", name: "ไทย (Thai)", dir: "ltr" },
-      { code: "vi", name: "Tiếng Việt (Vietnamese)", dir: "ltr" },
-      { code: "nl", name: "Nederlands (Dutch)", dir: "ltr" },
-      { code: "pl", name: "Polski (Polish)", dir: "ltr" },
-      { code: "sv", name: "Svenska (Swedish)", dir: "ltr" },
-      { code: "el", name: "Ελληνικά (Greek)", dir: "ltr" },
-      { code: "uk", name: "Українська (Ukrainian)", dir: "ltr" }
+      { code: "ar", name: "العربية", dir: "rtl" }, { code: "en", name: "English", dir: "ltr" },
+      { code: "fr", name: "Français", dir: "ltr" }, { code: "es", name: "Español", dir: "ltr" },
+      { code: "de", name: "Deutsch", dir: "ltr" }, { code: "it", name: "Italiano", dir: "ltr" },
+      { code: "pt", name: "Português", dir: "ltr" }, { code: "ru", name: "Русский", dir: "ltr" },
+      { code: "tr", name: "Türkçe", dir: "ltr" }, { code: "zh", name: "中文", dir: "ltr" },
+      { code: "ja", name: "日本語", dir: "ltr" }, { code: "ko", name: "한국어", dir: "ltr" },
+      { code: "hi", name: "हिन्दी", dir: "ltr" }, { code: "ur", name: "اردو", dir: "rtl" },
+      { code: "fa", name: "فارسی", dir: "rtl" }, { code: "he", name: "עברית", dir: "rtl" },
+      { code: "id", name: "Indonesia", dir: "ltr" }, { code: "ms", name: "Melayu", dir: "ltr" },
+      { code: "th", name: "ไทย", dir: "ltr" }, { code: "vi", name: "Tiếng Việt", dir: "ltr" },
+      { code: "nl", name: "Nederlands", dir: "ltr" }, { code: "pl", name: "Polski", dir: "ltr" },
+      { code: "sv", name: "Svenska", dir: "ltr" }, { code: "el", name: "Ελληνικά", dir: "ltr" },
+      { code: "uk", name: "Українська", dir: "ltr" }
     ];
 
-    const UI_TEXT = {
-      ar: { settings: "الإعدادات", general: "عام", account: "الحساب", data: "البيانات", about: "عن التطبيق", newChat: "+ محادثة جديدة", clearAll: "مسح السجل", send: "إرسال", placeholder: "اكتب رسالتك أو وصف الصورة..." },
-      en: { settings: "Settings", general: "General", account: "Account", data: "Data", about: "About", newChat: "+ New Chat", clearAll: "Clear History", send: "Send", placeholder: "Type your message or image prompt..." },
-      fr: { settings: "Paramètres", general: "Général", account: "Compte", data: "Données", about: "À propos", newChat: "+ Nouveau chat", clearAll: "Effacer", send: "Envoyer", placeholder: "Écrivez votre message..." },
-      es: { settings: "Ajustes", general: "General", account: "Cuenta", data: "Datos", about: "Acerca de", newChat: "+ Nuevo chat", clearAll: "Borrar", send: "Enviar", placeholder: "Escribe tu mensaje..." },
-      de: { settings: "Einstellungen", general: "Allgemein", account: "Konto", data: "Daten", about: "Über", newChat: "+ Neuer Chat", clearAll: "Löschen", send: "Senden", placeholder: "Nachricht eingeben..." },
-      tr: { settings: "Ayarlar", general: "Genel", account: "Hesap", data: "Veriler", about: "Hakkında", newChat: "+ Yeni Sohbet", clearAll: "Temizle", send: "Gönder", placeholder: "Mesajınızı yazın..." }
-    };
-
-    const messagesEl = document.getElementById("messages");
-    const sessionsListEl = document.getElementById("sessionsList");
-    const searchChatsEl = document.getElementById("searchChats");
-    const formEl = document.getElementById("chatForm");
-    const inputEl = document.getElementById("input");
-    const sendBtn = document.getElementById("sendBtn");
-    const genImgBtn = document.getElementById("genImgBtn");
-    const attachBtn = document.getElementById("attachBtn");
-    const imageInput = document.getElementById("imageInput");
-    const previewBar = document.getElementById("previewBar");
-    const previewImg = document.getElementById("previewImg");
-    const removeImgBtn = document.getElementById("removeImgBtn");
-    const deepBtn = document.getElementById("deepBtn");
-    const newChatBtn = document.getElementById("newChatBtn");
-    const clearAllBtn = document.getElementById("clearAllBtn");
-
-    let deepMode = false;
-    let pendingImage = null;
-
-    function loadState() {
+    let state = (() => {
       try {
-        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
-        if (raw && Array.isArray(raw.sessions) && raw.sessions.length) return raw;
+        const s = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (s?.sessions?.length) return { projects: ["السفر"], ...s };
       } catch {}
-      const id = "chat_" + Date.now();
-      return { activeId: id, sessions: [{ id, title: "محادثة جديدة", messages: [] }] };
-    }
+      const id = "c_" + Date.now();
+      return { activeId: id, projects: ["السفر"], sessions: [{ id, title: "New chat", pinned: false, project: "", messages: [] }] };
+    })();
 
-    let state = loadState();
-
-    function save() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
-    }
-
-    function current() {
-      return state.sessions.find((s) => s.id === state.activeId) || state.sessions[0];
-    }
+    let tempSession = { id: "temp", title: "محادثة متخفية", messages: [] };
+    let isIncognito = false;
+    let pendingImage = null;
+    let modes = { think: false, web: false, research: false, imageNext: false };
 
     let settings = (() => {
       try { return JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}; } catch { return {}; }
     })();
-    settings = { lang: "ar", theme: "dark", fontSize: "14px", accName: "", accEmail: "", ...settings };
+    settings = { lang: "ar", theme: "dark", fontSize: "14px", accName: "Guest", accEmail: "", ...settings };
 
+    const messagesEl = document.getElementById("messages");
+    const inputEl = document.getElementById("input");
+    const toolsPopover = document.getElementById("toolsPopover");
+
+    function saveState() {
+      if (isIncognito) return;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
     function saveSettings() {
       try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch {}
+    }
+    function activeChat() {
+      if (isIncognito) return tempSession;
+      return state.sessions.find((s) => s.id === state.activeId) || state.sessions[0];
     }
 
     function applySettings() {
@@ -605,348 +414,275 @@
       document.documentElement.dir = langObj.dir;
       document.body.classList.toggle("light", settings.theme === "light");
       messagesEl.style.fontSize = settings.fontSize;
-
-      const t = UI_TEXT[langObj.code] || UI_TEXT.en;
-      const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-      setText("t_settings_title", t.settings);
-      setText("t_tab_general", t.general);
-      setText("t_tab_account", t.account);
-      setText("t_tab_data", t.data);
-      setText("t_tab_about", t.about);
-      newChatBtn.textContent = t.newChat;
-      clearAllBtn.textContent = t.clearAll;
-      sendBtn.textContent = t.send;
-      inputEl.placeholder = t.placeholder;
-
+      document.getElementById("sideAccName").textContent = settings.accName || "Guest";
       document.getElementById("langSelect").value = settings.lang;
       document.getElementById("themeSelect").value = settings.theme;
       document.getElementById("fontSizeSelect").value = settings.fontSize;
       document.getElementById("accName").value = settings.accName || "";
       document.getElementById("accEmail").value = settings.accEmail || "";
-      setText("accStatus", settings.accName ? `مسجل باسم: ${settings.accName}` : "ضيف (غير مسجل)");
     }
 
-    function renderMath(el = messagesEl) {
-      if (!el || typeof window.renderMathInElement !== "function") return;
-      try {
-        window.renderMathInElement(el, {
-          delimiters: [
-            { left: "$$", right: "$$", display: true },
-            { left: "$", right: "$", display: false },
-            { left: "\\(", right: "\\)", display: false },
-            { left: "\\[", right: "\\]", display: true }
-          ],
-          throwOnError: false
-        });
-      } catch {}
+    function renderModes() {
+      const box = document.getElementById("activeModes");
+      box.innerHTML = "";
+      const labels = [
+        ["think", "🧠 Thinking"],
+        ["web", "🌐 Web search"],
+        ["research", "🔭 Deep research"],
+        ["imageNext", "🎨 Create image"]
+      ];
+      labels.forEach(([k, text]) => {
+        if (!modes[k]) return;
+        const chip = document.createElement("span");
+        chip.className = "mode-badge";
+        chip.textContent = text + " ×";
+        chip.onclick = () => { modes[k] = false; syncModeButtons(); renderModes(); };
+        box.appendChild(chip);
+      });
+      if (pendingImage) {
+        const chip = document.createElement("span");
+        chip.className = "mode-badge";
+        chip.textContent = "📎 صورة مرفقة ×";
+        chip.onclick = () => { pendingImage = null; renderModes(); };
+        box.appendChild(chip);
+      }
+    }
+    function syncModeButtons() {
+      document.getElementById("thinkPill").classList.toggle("active", modes.think);
     }
 
-    function renderSessions() {
-      const q = searchChatsEl.value.trim().toLowerCase();
-      sessionsListEl.innerHTML = "";
-      state.sessions
-        .filter((s) => !q || (s.title || "").toLowerCase().includes(q))
-        .forEach((s) => {
-          const item = document.createElement("div");
-          item.className = "session-item" + (s.id === state.activeId ? " active" : "");
+    function renderSidebar() {
+      const q = document.getElementById("searchChats").value.trim().toLowerCase();
+      const pinnedEl = document.getElementById("pinnedList");
+      const projectsEl = document.getElementById("projectsList");
+      const recentsEl = document.getElementById("recentsList");
+      pinnedEl.innerHTML = projectsEl.innerHTML = recentsEl.innerHTML = "";
 
-          const title = document.createElement("span");
-          title.className = "session-title";
-          title.textContent = s.title || "محادثة جديدة";
-          title.onclick = () => {
-            state.activeId = s.id;
-            save();
-            renderSessions();
-            renderMessages();
-          };
+      (state.projects || []).forEach((p) => {
+        const row = document.createElement("div");
+        row.className = "nav-item";
+        row.textContent = "📁 " + p;
+        projectsEl.appendChild(row);
+      });
 
-          const del = document.createElement("button");
-          del.type = "button";
-          del.className = "session-del";
-          del.title = "حذف المحادثة";
-          del.textContent = "×";
-          del.onclick = (e) => {
-            e.stopPropagation();
-            if (state.sessions.length === 1) {
-              state.sessions[0].messages = [];
-              state.sessions[0].title = "محادثة جديدة";
-            } else {
-              state.sessions = state.sessions.filter((x) => x.id !== s.id);
-              if (state.activeId === s.id) state.activeId = state.sessions[0].id;
-            }
-            save();
-            renderSessions();
-            renderMessages();
-          };
+      const list = state.sessions.filter((s) => !q || (s.title || "").toLowerCase().includes(q));
+      list.forEach((s) => {
+        const row = document.createElement("div");
+        row.className = "chat-item" + (!isIncognito && s.id === state.activeId ? " active" : "");
+        const title = document.createElement("span");
+        title.className = "chat-title";
+        title.textContent = s.title || "New chat";
+        title.onclick = () => { isIncognito = false; document.body.classList.remove("incognito"); state.activeId = s.id; saveState(); renderSidebar(); renderMessages(); };
 
-          item.append(title, del);
-          sessionsListEl.appendChild(item);
-        });
+        const pin = document.createElement("button");
+        pin.type = "button"; pin.className = "mini-act"; pin.textContent = s.pinned ? "★" : "☆";
+        pin.onclick = (e) => { e.stopPropagation(); s.pinned = !s.pinned; saveState(); renderSidebar(); };
+
+        const del = document.createElement("button");
+        del.type = "button"; del.className = "mini-act"; del.textContent = "×";
+        del.onclick = (e) => {
+          e.stopPropagation();
+          if (state.sessions.length === 1) { state.sessions[0].messages = []; state.sessions[0].title = "New chat"; }
+          else { state.sessions = state.sessions.filter((x) => x.id !== s.id); if (state.activeId === s.id) state.activeId = state.sessions[0].id; }
+          saveState(); renderSidebar(); renderMessages();
+        };
+
+        const acts = document.createElement("div"); acts.className = "chat-actions"; acts.append(pin, del);
+        row.append(title, acts);
+        (s.pinned ? pinnedEl : recentsEl).appendChild(row);
+      });
     }
 
     function renderMessages() {
-      const s = current();
+      const chat = activeChat();
+      document.getElementById("activeTitle").textContent = isIncognito ? "🕵️ محادثة متخفية" : (chat.title || "New chat");
       messagesEl.innerHTML = "";
-
-      if (!s.messages.length) {
-        const empty = document.createElement("div");
-        empty.className = "empty-state";
-        empty.innerHTML = "<h2>أهلاً بك في A&M Chat</h2><p>اكتب سؤالك، أو أرفق صورة، أو اطلب توليد صورة، أو اكتب معادلات رياضية بـ $...$</p>";
-        messagesEl.appendChild(empty);
+      if (!chat.messages.length) {
+        messagesEl.innerHTML = `<div class="center-hero"><h1>What's on your mind today?</h1></div>`;
         return;
       }
-
-      s.messages.forEach((m) => {
+      chat.messages.forEach((m) => {
         const box = document.createElement("div");
-        box.className = `msg ${m.role}` + (m.isError ? " error" : "");
-
-        const content = document.createElement("div");
-        content.className = "msg-content";
-        content.textContent = m.content || "";
-        box.appendChild(content);
-
-        if (m.imageUrl) {
-          const img = document.createElement("img");
-          img.src = m.imageUrl;
-          img.alt = "صورة";
-          box.appendChild(img);
+        box.className = "msg " + m.role + (m.isError ? " error" : "");
+        box.textContent = m.content || "";
+        if (m.imageUrl) { const img = document.createElement("img"); img.src = m.imageUrl; box.appendChild(img); }
+        if (Array.isArray(m.sources) && m.sources.length) {
+          const sb = document.createElement("div"); sb.className = "sources-box";
+          m.sources.forEach((src) => {
+            const a = document.createElement("a"); a.className = "source-chip"; a.href = src.url; a.target = "_blank"; a.rel = "noopener";
+            a.textContent = src.title || src.url; sb.appendChild(a);
+          });
+          box.appendChild(sb);
         }
-
         if (m.role === "assistant" && m.content && !m.isError) {
-          const actions = document.createElement("div");
-          actions.className = "msg-actions";
-          const copyBtn = document.createElement("button");
-          copyBtn.type = "button";
-          copyBtn.className = "copy-btn";
-          copyBtn.textContent = "نسخ الرد";
-          copyBtn.onclick = () => {
-            navigator.clipboard?.writeText(m.content).then(() => {
-              copyBtn.textContent = "تم النسخ ✓";
-              setTimeout(() => (copyBtn.textContent = "نسخ الرد"), 1500);
-            });
+          const acts = document.createElement("div"); acts.className = "msg-actions";
+          const copy = document.createElement("button"); copy.type = "button"; copy.className = "copy-btn"; copy.textContent = "نسخ";
+          copy.onclick = () => navigator.clipboard?.writeText(m.content);
+          const speak = document.createElement("button"); speak.type = "button"; speak.className = "copy-btn"; speak.textContent = "🔊";
+          speak.onclick = () => {
+            if (!("speechSynthesis" in window)) return;
+            window.speechSynthesis.cancel();
+            window.speechSynthesis.speak(new SpeechSynthesisUtterance(m.content));
           };
-          actions.appendChild(copyBtn);
-          box.appendChild(actions);
+          acts.append(speak, copy); box.appendChild(acts);
         }
-
         messagesEl.appendChild(box);
       });
-
-      renderMath(messagesEl);
+      if (typeof window.renderMathInElement === "function") {
+        try { window.renderMathInElement(messagesEl, { delimiters: [{ left: "$$", right: "$$", display: true }, { left: "$", right: "$", display: false }], throwOnError: false }); } catch {}
+      }
       messagesEl.scrollTop = messagesEl.scrollHeight;
     }
 
-    function createNewChat() {
-      const id = "chat_" + Date.now();
-      state.sessions.unshift({ id, title: "محادثة جديدة", messages: [] });
-      state.activeId = id;
-      save();
-      renderSessions();
-      renderMessages();
-      inputEl.focus();
-    }
-
-    newChatBtn.onclick = createNewChat;
-    searchChatsEl.oninput = renderSessions;
-
-    clearAllBtn.onclick = () => {
-      if (!confirm("هل تريد مسح جميع المحادثات المحفوظة؟")) return;
-      const id = "chat_" + Date.now();
-      state = { activeId: id, sessions: [{ id, title: "محادثة جديدة", messages: [] }] };
-      save();
-      renderSessions();
-      renderMessages();
+    // أزرار الشريط الجانبي والوضع المتخفي
+    document.getElementById("newChatBtn").onclick = () => {
+      isIncognito = false; document.body.classList.remove("incognito");
+      const id = "c_" + Date.now();
+      state.sessions.unshift({ id, title: "New chat", pinned: false, project: "", messages: [] });
+      state.activeId = id; saveState(); renderSidebar(); renderMessages();
+    };
+    document.getElementById("incognitoBtn").onclick = () => {
+      isIncognito = !isIncognito;
+      document.body.classList.toggle("incognito", isIncognito);
+      document.getElementById("incognitoBtn").classList.toggle("active", isIncognito);
+      if (isIncognito) tempSession = { id: "temp", title: "محادثة متخفية", messages: [] };
+      renderSidebar(); renderMessages();
+    };
+    document.getElementById("openSideBtn").onclick = () => document.getElementById("sidebar").classList.add("open");
+    document.getElementById("closeSideBtn").onclick = () => document.getElementById("sidebar").classList.remove("open");
+    document.getElementById("searchChats").oninput = renderSidebar;
+    document.getElementById("clearAllBtn").onclick = () => {
+      if (isIncognito) { tempSession.messages = []; return renderMessages(); }
+      const id = "c_" + Date.now();
+      state = { activeId: id, projects: state.projects, sessions: [{ id, title: "New chat", pinned: false, project: "", messages: [] }] };
+      saveState(); renderSidebar(); renderMessages();
     };
 
-    deepBtn.onclick = () => {
-      deepMode = !deepMode;
-      deepBtn.classList.toggle("active", deepMode);
-      deepBtn.textContent = deepMode ? "تفكير عميق: مفعل" : "تفكير عميق: مغلق";
-    };
-
-    document.querySelectorAll(".math-chip").forEach((btn) => {
-      btn.onclick = () => {
-        const ins = btn.getAttribute("data-ins") || "";
-        const start = inputEl.selectionStart || inputEl.value.length;
-        const end = inputEl.selectionEnd || inputEl.value.length;
-        inputEl.value = inputEl.value.slice(0, start) + ins + inputEl.value.slice(end);
-        inputEl.focus();
-      };
+    // قائمة +
+    document.getElementById("plusBtn").onclick = () => toolsPopover.classList.toggle("open");
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest("#toolsPopover") && !e.target.closest("#plusBtn")) toolsPopover.classList.remove("open");
     });
 
-    attachBtn.onclick = () => imageInput.click();
-    removeImgBtn.onclick = () => {
-      pendingImage = null;
-      imageInput.value = "";
-      previewBar.style.display = "none";
+    const sketchModal = document.getElementById("sketchModal");
+    const canvas = document.getElementById("sketchCanvas");
+    const ctx = canvas.getContext("2d");
+    let drawing = false;
+    ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.strokeStyle = "#0f172a";
+    const pos = (e) => { const r = canvas.getBoundingClientRect(); const p = e.touches?.[0] || e; return [p.clientX - r.left, p.clientY - r.top]; };
+    canvas.onpointerdown = (e) => { drawing = true; ctx.beginPath(); ctx.moveTo(...pos(e)); };
+    canvas.onpointermove = (e) => { if (!drawing) return; ctx.lineTo(...pos(e)); ctx.stroke(); };
+    window.addEventListener("pointerup", () => (drawing = false));
+    document.getElementById("clearSketchBtn").onclick = () => ctx.clearRect(0, 0, canvas.width, canvas.height);
+    document.getElementById("closeSketchBtn").onclick = () => sketchModal.classList.remove("open");
+    document.getElementById("useSketchBtn").onclick = () => {
+      const url = canvas.toDataURL("image/png");
+      pendingImage = { url, data: url.split(",")[1], mime: "image/png" };
+      sketchModal.classList.remove("open"); renderModes();
     };
 
-    imageInput.onchange = () => {
-      const file = imageInput.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const url = reader.result;
-        const data = String(url).split(",")[1];
-        pendingImage = { url, data, mime: file.type || "image/png" };
-        previewImg.src = url;
-        previewBar.style.display = "flex";
-      };
-      reader.readAsDataURL(file);
-    };
-
-    inputEl.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !e.shiftKey) {
-        e.preventDefault();
-        formEl.requestSubmit();
-      }
-    });
-
-    async function genImg(prompt) {
-      const s = current();
-      if (!s.messages.length) s.title = prompt.slice(0, 28);
-      s.messages.push({ role: "user", content: prompt });
-      save(); renderSessions(); renderMessages();
-      sendBtn.disabled = genImgBtn.disabled = true;
-      inputEl.value = "";
-      try {
-        const res = await fetch("/api/image", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ prompt })
-        });
-        const data = await res.json();
-        if (data.fallbackPrompt && data.reply) {
-          s.messages.push({ role: "assistant", content: data.reply });
-          return;
+    document.querySelectorAll(".pop-item").forEach((item) => {
+      item.onclick = () => {
+        const t = item.dataset.tool;
+        toolsPopover.classList.remove("open");
+        if (t === "attach") document.getElementById("imageInput").click();
+        else if (t === "library") {
+          const imgs = state.sessions.flatMap((s) => s.messages.filter((m) => m.imageUrl).map((m) => m.imageUrl));
+          if (!imgs.length) return alert("لا توجد صور محفوظة في المكتبة بعد.");
+          pendingImage = { url: imgs[imgs.length - 1], data: imgs[imgs.length - 1].split(",")[1] || "", mime: "image/png" };
+          renderModes();
+        } else if (t === "image") { modes.imageNext = !modes.imageNext; renderModes(); }
+        else if (t === "web") { modes.web = !modes.web; renderModes(); }
+        else if (t === "research") { modes.research = !modes.research; renderModes(); }
+        else if (t === "think") { modes.think = !modes.think; syncModeButtons(); renderModes(); }
+        else if (t === "sketch") { sketchModal.classList.add("open"); }
+        else if (t === "project") {
+          const name = prompt("اسم المشروع:");
+          if (name && !state.projects.includes(name)) { state.projects.push(name); activeChat().project = name; saveState(); renderSidebar(); }
         }
-        if (!res.ok) throw new Error(data.error || "فشل توليد الصورة");
-        s.messages.push({ role: "assistant", content: "تم توليد الصورة:", imageUrl: data.image });
-      } catch (e) {
-        s.messages.push({ role: "assistant", content: "تعذر توليد الصورة: " + e.message, isError: true });
-      } finally {
-        save(); renderMessages();
-        sendBtn.disabled = genImgBtn.disabled = false;
-      }
-    }
+      };
+    });
 
-    genImgBtn.onclick = () => {
-      const p = inputEl.value.trim();
-      if (!p) return inputEl.focus();
-      genImg(p);
+    document.getElementById("thinkPill").onclick = () => { modes.think = !modes.think; syncModeButtons(); renderModes(); };
+
+    document.getElementById("imageInput").onchange = (e) => {
+      const file = e.target.files?.[0]; if (!file) return;
+      const r = new FileReader();
+      r.onload = () => { pendingImage = { url: r.result, data: String(r.result).split(",")[1], mime: file.type || "image/png" }; renderModes(); };
+      r.readAsDataURL(file);
     };
 
-    formEl.onsubmit = async (e) => {
+    // المايك
+    const micBtn = document.getElementById("micBtn");
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRec) {
+      const rec = new SpeechRec();
+      rec.onresult = (e) => { inputEl.value = (inputEl.value ? inputEl.value + " " : "") + (e.results?.[0]?.[0]?.transcript || ""); };
+      micBtn.onclick = () => { rec.lang = settings.lang === "ar" ? "ar-EG" : settings.lang; try { rec.start(); } catch {} };
+    } else micBtn.style.display = "none";
+
+    // الإرسال
+    document.getElementById("chatForm").onsubmit = async (e) => {
       e.preventDefault();
       const text = inputEl.value.trim();
       if (!text && !pendingImage) return;
-      if (!pendingImage && /^(صمم|ارسم|ولد|اصنع)\s*(لي|لنا)?\s*(صورة|صوره|لوجو)/i.test(text)) {
-        return genImg(text);
-      }
-
-      const s = current();
-      if (!s.messages.length) s.title = (text || "تحليل صورة").slice(0, 28);
-      s.messages.push({
-        role: "user",
-        content: text || "حلل هذه الصورة.",
-        imageUrl: pendingImage?.url || null,
-        imageData: pendingImage?.data || null,
-        imageMime: pendingImage?.mime || null
-      });
-      pendingImage = null;
-      imageInput.value = "";
-      previewBar.style.display = "none";
-      inputEl.value = "";
-      save(); renderSessions(); renderMessages();
-      sendBtn.disabled = genImgBtn.disabled = true;
+      const chat = activeChat();
+      if (!chat.messages.length) chat.title = (text || "Sketch").slice(0, 28);
+      chat.messages.push({ role: "user", content: text || "حلل هذه الصورة.", imageUrl: pendingImage?.url || null, imageData: pendingImage?.data || null, imageMime: pendingImage?.mime || null });
+      const genMode = modes.imageNext;
+      pendingImage = null; modes.imageNext = false; inputEl.value = "";
+      renderModes(); saveState(); renderSidebar(); renderMessages();
 
       try {
-        const payload = s.messages
-          .filter((m) => !m.isError)
-          .map((m) => ({
-            role: m.role,
-            content: m.content,
-            imageData: m.imageData || undefined,
-            imageMime: m.imageMime || undefined
-          }));
-        const res = await fetch("/api/chat", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ messages: payload, deepMode, language: settings.lang })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "خطأ في الخادم");
-        s.messages.push({ role: "assistant", content: data.reply || "لم يصل رد." });
-      } catch (e) {
-        s.messages.push({ role: "assistant", content: "خطأ: " + e.message, isError: true });
-      } finally {
-        save(); renderMessages();
-        sendBtn.disabled = genImgBtn.disabled = false;
+        if (genMode) {
+          const res = await fetch("/api/image", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt: text }) });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || "فشل توليد الصورة");
+          chat.messages.push({ role: "assistant", content: "تم توليد الصورة:", imageUrl: data.image });
+        } else {
+          const payload = chat.messages.filter((m) => !m.isError).map((m) => ({ role: m.role, content: m.content, imageData: m.imageData, imageMime: m.imageMime }));
+          const res = await fetch("/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              messages: payload,
+              deepMode: modes.think || modes.research,
+              webSearch: modes.web,
+              deepResearch: modes.research,
+              language: settings.lang,
+              incognito: isIncognito
+            })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || "خطأ في الخادم");
+          chat.messages.push({ role: "assistant", content: data.reply || "لم يصل رد.", sources: data.sources || [] });
+        }
+      } catch (err) {
+        chat.messages.push({ role: "assistant", content: "خطأ: " + err.message, isError: true });
       }
+      saveState(); renderSidebar(); renderMessages();
     };
 
-    // إعدادات الـ 25 لغة والحساب والبيانات
+    // الإعدادات
     const langSelect = document.getElementById("langSelect");
-    LANGUAGES.forEach((l) => {
-      const opt = document.createElement("option");
-      opt.value = l.code;
-      opt.textContent = l.name;
-      langSelect.appendChild(opt);
-    });
-    langSelect.onchange = () => { settings.lang = langSelect.value; saveSettings(); applySettings(); };
-
+    LANGUAGES.forEach((l) => { const o = document.createElement("option"); o.value = l.code; o.textContent = l.name; langSelect.appendChild(o); });
     const settingsModal = document.getElementById("settingsModal");
     document.getElementById("settingsBtn").onclick = () => settingsModal.classList.add("open");
     document.getElementById("closeSettingsBtn").onclick = () => settingsModal.classList.remove("open");
-    settingsModal.onclick = (e) => { if (e.target === settingsModal) settingsModal.classList.remove("open"); };
-
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.onclick = () => {
-        document.querySelectorAll(".tab-btn, .tab-pane").forEach((el) => el.classList.remove("active"));
-        btn.classList.add("active");
-        document.querySelector(`.tab-pane[data-pane="${btn.dataset.tab}"]`)?.classList.add("active");
-      };
+    document.querySelectorAll(".tab-btn").forEach((b) => b.onclick = () => {
+      document.querySelectorAll(".tab-btn, .tab-pane").forEach((x) => x.classList.remove("active"));
+      b.classList.add("active"); document.querySelector(`.tab-pane[data-pane="${b.dataset.tab}"]`).classList.add("active");
     });
-
+    langSelect.onchange = () => { settings.lang = langSelect.value; saveSettings(); applySettings(); };
     document.getElementById("themeSelect").onchange = (e) => { settings.theme = e.target.value; saveSettings(); applySettings(); };
     document.getElementById("fontSizeSelect").onchange = (e) => { settings.fontSize = e.target.value; saveSettings(); applySettings(); };
-
-    document.getElementById("saveAccBtn").onclick = () => {
-      settings.accName = document.getElementById("accName").value.trim();
-      settings.accEmail = document.getElementById("accEmail").value.trim();
-      saveSettings(); applySettings();
-    };
-    document.getElementById("logoutAccBtn").onclick = () => {
-      settings.accName = ""; settings.accEmail = "";
-      saveSettings(); applySettings();
-    };
-
-    document.getElementById("exportDataBtn").onclick = () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "am-chat-backup.json";
-      a.click();
-    };
+    document.getElementById("saveAccBtn").onclick = () => { settings.accName = document.getElementById("accName").value.trim() || "Guest"; settings.accEmail = document.getElementById("accEmail").value.trim(); saveSettings(); applySettings(); };
+    document.getElementById("logoutAccBtn").onclick = () => { settings.accName = "Guest"; settings.accEmail = ""; saveSettings(); applySettings(); };
+    document.getElementById("exportDataBtn").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" })); a.download = "am-chat.json"; a.click(); };
     document.getElementById("importDataBtn").onclick = () => document.getElementById("importFile").click();
-    document.getElementById("importFile").onchange = (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const r = new FileReader();
-      r.onload = () => {
-        try {
-          const parsed = JSON.parse(r.result);
-          if (parsed?.sessions?.length) { state = parsed; save(); renderSessions(); renderMessages(); }
-        } catch { alert("ملف غير صالح"); }
-      };
-      r.readAsText(file);
-    };
-    document.getElementById("wipeDataBtn").onclick = () => clearAllBtn.click();
+    document.getElementById("importFile").onchange = (e) => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(r.result); if (d?.sessions?.length) { state = d; saveState(); renderSidebar(); renderMessages(); } } catch { alert("ملف غير صالح"); } }; r.readAsText(f); };
 
-    applySettings();
-    renderSessions();
-    renderMessages();
-    window.addEventListener("load", () => renderMath(messagesEl));
+    applySettings(); renderSidebar(); renderMessages();
   </script>
 </body>
 </html>
