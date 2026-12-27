@@ -715,6 +715,90 @@ body.light {
     renderSessions();
     renderMessages();
     window.addEventListener("load", () => renderMath(messagesEl));
+ <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="t_settings_title">الإعدادات</h3>
+      <button type="button" id="closeSettingsBtn">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-tabs">
+        <button type="button" class="tab-btn active" data-tab="general" id="t_tab_general">عام</button>
+        <button type="button" class="tab-btn" data-tab="account" id="t_tab_account">الحساب</button>
+        <button type="button" class="tab-btn" data-tab="data" id="t_tab_data">البيانات</button>
+        <button type="button" class="tab-btn" data-tab="about" id="t_tab_about">عن التطبيق</button>
+      </div>
+      <div class="modal-content">
+        <div class="tab-pane active" data-pane="general">
+          <div class="setting-row">
+            <div><label for="langSelect" id="t_lang_label">اللغة</label><small id="t_lang_desc">تغيير لغة الواجهة واتجاه النص ورد الذكاء الاصطناعي</small></div>
+            <select id="langSelect"></select>
+          </div>
+          <div class="setting-row">
+            <div><label for="themeSelect" id="t_theme_label">المظهر</label><small id="t_theme_desc">اختر الوضع الداكن أو الفاتح</small></div>
+            <select id="themeSelect">
+              <option value="dark">داكن (Dark)</option>
+              <option value="light">فاتح (Light)</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <div><label for="fontSizeSelect" id="t_font_label">حجم الخط</label></div>
+            <select id="fontSizeSelect">
+              <option value="13px">صغير</option>
+              <option value="14px" selected>متوسط</option>
+              <option value="16px">كبير</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="tab-pane" data-pane="account">
+          <div class="setting-row">
+            <div><label for="accName">الاسم</label><small>يُحفظ محلياً على جهازك</small></div>
+            <input type="text" id="accName" placeholder="اكتب اسمك..." />
+          </div>
+          <div class="setting-row">
+            <div><label for="accEmail">البريد الإلكتروني</label></div>
+            <input type="email" id="accEmail" placeholder="name@example.com" />
+          </div>
+          <div class="setting-row">
+            <div><label>حالة الحساب</label><small id="accStatus">ضيف (غير مسجل)</small></div>
+            <button type="button" id="saveAccBtn" class="btn-green">حفظ الحساب</button>
+          </div>
+          <div class="setting-row" style="border:none;">
+            <div><label>تسجيل الخروج</label><small>يمسح بيانات الحساب المحلي فقط</small></div>
+            <button type="button" id="logoutAccBtn" class="btn-danger">خروج</button>
+          </div>
+        </div>
+
+        <div class="tab-pane" data-pane="data">
+          <div class="setting-row">
+            <div><label>تصدير المحادثات (JSON)</label><small>حفظ نسخة احتياطية على جهازك</small></div>
+            <button type="button" id="exportDataBtn">تصدير</button>
+          </div>
+          <div class="setting-row">
+            <div><label>استيراد المحادثات</label><small>استرجاع نسخة JSON محفوظة</small></div>
+            <input type="file" id="importFile" accept=".json" hidden />
+            <button type="button" id="importDataBtn">استيراد</button>
+          </div>
+          <div class="setting-row" style="border:none;">
+            <div><label>مسح جميع المحادثات</label><small>لا يمكن التراجع بعد المسح</small></div>
+            <button type="button" id="wipeDataBtn" class="btn-danger">مسح الكل</button>
+          </div>
+        </div>
+
+        <div class="tab-pane" data-pane="about">
+          <div class="setting-row" style="border:none;">
+            <div>
+              <label>A&M Chat</label>
+              <small>تطوير: عبدالحليم عماد المزين وملك احمد الزنقلي</small>
+              <small style="margin-top:6px;">يدعم المعادلات الرياضية (KaTeX)، تعدد المحادثات، 25 لغة، تحليل الصور وتوليدها.</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div> 
   </script>
 </body>
 </html>
