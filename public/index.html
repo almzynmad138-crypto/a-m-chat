@@ -248,7 +248,18 @@
       } catch (e) { s.messages.push({ role: "assistant", content: "خطأ: " + e.message, isError: true }); }
       finally { save(sessions); renderMessages(); sendBtn.disabled = genImgBtn.disabled = false; }
     };
-
+function renderMath(root = messagesEl) {
+  if (!root || typeof window.renderMathInElement !== "function") return;
+  window.renderMathInElement(root, {
+    delimiters: [
+      { left: "$$", right: "$$", display: true },
+      { left: "$", right: "$", display: false },
+      { left: "\\(", right: "\\)", display: false },
+      { left: "\\[", right: "\\]", display: true }
+    ],
+    throwOnError: false
+  });
+}
     renderSessions(); renderMessages();
   </script>
 </body>
