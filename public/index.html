@@ -799,6 +799,152 @@ body.light {
     </div>
   </div>
 </div> 
+  const SETTINGS_KEY = "am_chat_settings_v1";
+const LANGUAGES = [
+  { code: "ar", name: "العربية (Arabic)", dir: "rtl" },
+  { code: "en", name: "English", dir: "ltr" },
+  { code: "fr", name: "Français (French)", dir: "ltr" },
+  { code: "es", name: "Español (Spanish)", dir: "ltr" },
+  { code: "de", name: "Deutsch (German)", dir: "ltr" },
+  { code: "it", name: "Italiano (Italian)", dir: "ltr" },
+  { code: "pt", name: "Português (Portuguese)", dir: "ltr" },
+  { code: "ru", name: "Русский (Russian)", dir: "ltr" },
+  { code: "tr", name: "Türkçe (Turkish)", dir: "ltr" },
+  { code: "zh", name: "中文 (Chinese)", dir: "ltr" },
+  { code: "ja", name: "日本語 (Japanese)", dir: "ltr" },
+  { code: "ko", name: "한국어 (Korean)", dir: "ltr" },
+  { code: "hi", name: "हिन्दी (Hindi)", dir: "ltr" },
+  { code: "ur", name: "اردو (Urdu)", dir: "rtl" },
+  { code: "fa", name: "فارسی (Persian)", dir: "rtl" },
+  { code: "he", name: "עברית (Hebrew)", dir: "rtl" },
+  { code: "id", name: "Bahasa Indonesia", dir: "ltr" },
+  { code: "ms", name: "Bahasa Melayu", dir: "ltr" },
+  { code: "th", name: "ไทย (Thai)", dir: "ltr" },
+  { code: "vi", name: "Tiếng Việt (Vietnamese)", dir: "ltr" },
+  { code: "nl", name: "Nederlands (Dutch)", dir: "ltr" },
+  { code: "pl", name: "Polski (Polish)", dir: "ltr" },
+  { code: "sv", name: "Svenska (Swedish)", dir: "ltr" },
+  { code: "el", name: "Ελληνικά (Greek)", dir: "ltr" },
+  { code: "uk", name: "Українська (Ukrainian)", dir: "ltr" }
+];
+
+const UI_TEXT = {
+  ar: { settings: "الإعدادات", general: "عام", account: "الحساب", data: "البيانات", about: "عن التطبيق", newChat: "+ محادثة جديدة", clearAll: "مسح السجل", send: "إرسال", placeholder: "اكتب رسالتك أو وصف الصورة..." },
+  en: { settings: "Settings", general: "General", account: "Account", data: "Data", about: "About", newChat: "+ New Chat", clearAll: "Clear History", send: "Send", placeholder: "Type your message or image prompt..." },
+  fr: { settings: "Paramètres", general: "Général", account: "Compte", data: "Données", about: "À propos", newChat: "+ Nouveau chat", clearAll: "Effacer", send: "Envoyer", placeholder: "Écrivez votre message..." },
+  es: { settings: "Ajustes", general: "General", account: "Cuenta", data: "Datos", about: "Acerca de", newChat: "+ Nuevo chat", clearAll: "Borrar", send: "Enviar", placeholder: "Escribe tu mensaje..." },
+  de: { settings: "Einstellungen", general: "Allgemein", account: "Konto", data: "Daten", about: "Über", newChat: "+ Neuer Chat", clearAll: "Löschen", send: "Senden", placeholder: "Nachricht eingeben..." },
+  tr: { settings: "Ayarlar", general: "Genel", account: "Hesap", data: "Veriler", about: "Hakkında", newChat: "+ Yeni Sohbet", clearAll: "Temizle", send: "Gönder", placeholder: "Mesajınızı yazın..." }
+};
+
+let settings = (() => {
+  try { return JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}; } catch { return {}; }
+})();
+settings = { lang: "ar", theme: "dark", fontSize: "14px", accName: "", accEmail: "", ...settings };
+
+function saveSettings() {
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch {}
+}
+
+function applySettings() {
+  const langObj = LANGUAGES.find((l) => l.code === settings.lang) || LANGUAGES[0];
+  document.documentElement.lang = langObj.code;
+  document.documentElement.dir = langObj.dir;
+  document.body.classList.toggle("light", settings.theme === "light");
+  if (typeof messagesEl !== "undefined" && messagesEl) messagesEl.style.fontSize = settings.fontSize;
+
+  const t = UI_TEXT[langObj.code] || UI_TEXT.en;
+  const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+  setText("t_settings_title", t.settings);
+  setText("t_tab_general", t.general);
+  setText("t_tab_account", t.account);
+  setText("t_tab_data", t.data);
+  setText("t_tab_about", t.about);
+  if (typeof newChatBtn !== "undefined" && newChatBtn) newChatBtn.textContent = t.newChat;
+  if (typeof clearAllBtn !== "undefined" && clearAllBtn) clearAllBtn.textContent = t.clearAll;
+  if (typeof sendBtn !== "undefined" && sendBtn) sendBtn.textContent = t.send;
+  if (typeof inputEl !== "undefined" && inputEl) inputEl.placeholder = t.placeholder;
+
+  const langSelect = document.getElementById("langSelect");
+  if (langSelect) langSelect.value = settings.lang;
+  const themeSelect = document.getElementById("themeSelect");
+  if (themeSelect) themeSelect.value = settings.theme;
+  const fontSelect = document.getElementById("fontSizeSelect");
+  if (fontSelect) fontSelect.value = settings.fontSize;
+  const accName = document.getElementById("accName");
+  if (accName) accName.value = settings.accName || "";
+  const accEmail = document.getElementById("accEmail");
+  if (accEmail) accEmail.value = settings.accEmail || "";
+  setText("accStatus", settings.accName ? `مسجل باسم: ${settings.accName}` : "ضيف (غير مسجل)");
+}
+
+const langSelect = document.getElementById("langSelect");
+if (langSelect) {
+  LANGUAGES.forEach((l) => {
+    const opt = document.createElement("option");
+    opt.value = l.code;
+    opt.textContent = l.name;
+    langSelect.appendChild(opt);
+  });
+  langSelect.onchange = () => { settings.lang = langSelect.value; saveSettings(); applySettings(); };
+}
+
+const settingsModal = document.getElementById("settingsModal");
+const settingsBtn = document.getElementById("settingsBtn");
+if (settingsBtn && settingsModal) {
+  settingsBtn.onclick = () => settingsModal.classList.add("open");
+  document.getElementById("closeSettingsBtn").onclick = () => settingsModal.classList.remove("open");
+  settingsModal.onclick = (e) => { if (e.target === settingsModal) settingsModal.classList.remove("open"); };
+}
+
+document.querySelectorAll(".tab-btn").forEach((btn) => {
+  btn.onclick = () => {
+    document.querySelectorAll(".tab-btn, .tab-pane").forEach((el) => el.classList.remove("active"));
+    btn.classList.add("active");
+    document.querySelector(`.tab-pane[data-pane="${btn.dataset.tab}"]`)?.classList.add("active");
+  };
+});
+
+document.getElementById("themeSelect")?.addEventListener("change", (e) => { settings.theme = e.target.value; saveSettings(); applySettings(); });
+document.getElementById("fontSizeSelect")?.addEventListener("change", (e) => { settings.fontSize = e.target.value; saveSettings(); applySettings(); });
+
+document.getElementById("saveAccBtn")?.addEventListener("click", () => {
+  settings.accName = (document.getElementById("accName")?.value || "").trim();
+  settings.accEmail = (document.getElementById("accEmail")?.value || "").trim();
+  saveSettings(); applySettings();
+});
+document.getElementById("logoutAccBtn")?.addEventListener("click", () => {
+  settings.accName = ""; settings.accEmail = "";
+  saveSettings(); applySettings();
+});
+
+document.getElementById("exportDataBtn")?.addEventListener("click", () => {
+  const dataToExport = typeof state !== "undefined" ? state : localStorage.getItem("am_chat_sessions_v1");
+  const blob = new Blob([JSON.stringify(dataToExport, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "am-chat-backup.json";
+  a.click();
+});
+document.getElementById("importDataBtn")?.addEventListener("click", () => document.getElementById("importFile")?.click());
+document.getElementById("importFile")?.addEventListener("change", (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const parsed = JSON.parse(r.result);
+      if (parsed?.sessions?.length && typeof state !== "undefined") {
+        state = parsed;
+        save(); renderSessions(); renderMessages();
+      }
+    } catch { alert("ملف غير صالح"); }
+  };
+  r.readAsText(file);
+});
+document.getElementById("wipeDataBtn")?.addEventListener("click", () => clearAllBtn?.click());
+
+applySettings();
   </script>
 </body>
 </html>
