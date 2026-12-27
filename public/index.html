@@ -8,8 +8,9 @@
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://a-m-chat.vercel.app/" />
   <meta name="theme-color" content="#0b1224" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%232563eb'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='30' fill='url(%23g)'/%3E%3Ctext x='64' y='78' text-anchor='middle' font-family='Arial,sans-serif' font-size='44' font-weight='800' fill='%23ffffff'%3EA%26M%3C/text%3E%3C/svg%3E" />
-<link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%232563eb'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='url(%23g)'/%3E%3Ctext x='64' y='78' text-anchor='middle' font-size='44' font-family='Arial' font-weight='bold' fill='white'%3EA%26M%3C/text%3E%3C/svg%3E" />
+  <link rel="manifest" href="/manifest.json" />
+
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -23,244 +24,643 @@
     ]
   }
   </script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <!-- مكتبة KaTeX لعرض المعادلات والرموز الرياضية -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
   <style>
     :root {
-      --bg: #070b14; --panel: #0f172a; --panel-2: #182338;
-      --border: rgba(148, 163, 184, 0.22); --text: #f8fafc; --muted: #94a3b8;
-      --user: #2563eb; --bot: #121c2e; --accent: #16a34a; --purple: #7c3aed; --danger: #dc2626;
+      --bg: #070b14;
+      --panel: #0f172a;
+      --panel-2: #182338;
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --user: #2563eb;
+      --bot: #121c2e;
+      --accent: #16a34a;
+      --purple: #7c3aed;
+      --danger: #dc2626;
     }
-    * { box-sizing: border-box; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      margin: 0; font-family: system-ui, Tahoma, Arial, sans-serif;
-      background: radial-gradient(900px 500px at 85% -10%, rgba(124,58,237,.22), transparent), var(--bg);
-      color: var(--text); height: 100dvh; display: flex; flex-direction: column;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
     }
+
     header {
-      background: rgba(15,23,42,.88); border-bottom: 1px solid var(--border);
-      padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
     }
-    .brand-wrap { display: flex; align-items: center; gap: 12px; }
-    .logo-mark {
-      width: 42px; height: 42px; border-radius: 13px;
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 36px; height: 36px; border-radius: 10px;
       background: linear-gradient(135deg, var(--user), var(--purple));
-      display: grid; place-items: center; font-weight: 900; font-size: 14px;
+      display: grid; place-items: center; font-weight: 800; font-size: 13px;
     }
-    .brand { font-weight: 800; font-size: 18px; }
-    .brand-sub { font-size: 11.5px; color: var(--muted); }
-    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; }
+    .brand h1 { font-size: 16px; line-height: 1.2; }
+    .brand p { font-size: 11px; color: var(--muted); }
+
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     button {
-      border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
-      padding: 8px 12px; border-radius: 10px; cursor: pointer; font-size: 13px;
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      transition: opacity 0.15s, background 0.15s;
     }
-    .btn-primary { background: var(--accent); border-color: transparent; font-weight: 700; }
-    .btn-purple { background: var(--purple); border-color: transparent; font-weight: 700; }
-    .btn-danger { background: rgba(220,38,38,.12); border-color: rgba(248,113,113,.45); color: #fecaca; }
-    .btn-active { outline: 2px solid #38bdf8; }
-    .layout { flex: 1; display: flex; min-height: 0; }
+    button:hover:not(:disabled) { opacity: 0.9; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-green { background: var(--accent); border-color: transparent; font-weight: 600; }
+    .btn-purple { background: var(--purple); border-color: transparent; font-weight: 600; }
+    .btn-danger { background: rgba(220, 38, 38, 0.2); border-color: rgba(220, 38, 38, 0.5); color: #fca5a5; }
+    .btn-toggle.active { background: var(--user); border-color: transparent; }
+
+    .layout {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+      min-height: 0;
+    }
+
     aside {
-      width: 250px; background: rgba(15,23,42,.78); border-left: 1px solid var(--border);
-      padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
+      width: 260px;
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 12px;
+      gap: 10px;
+      flex-shrink: 0;
     }
-    .session-item { padding: 10px; border-radius: 10px; background: var(--panel-2); text-align: right; width: 100%; }
-    .session-item.active { border-color: #60a5fa; background: rgba(37,99,235,.22); }
-    .credits-box { margin-top: auto; padding: 12px; border-radius: 12px; border: 1px solid var(--border); font-size: 12px; color: var(--muted); }
-    .credits-box strong { color: var(--text); display: block; }
-    main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-    #messages { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
-    .msg { max-width: 78%; padding: 12px 15px; border-radius: 16px; line-height: 1.7; word-break: break-word; }
-    .msg.user { align-self: flex-start; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; white-space: pre-wrap; }
-    .msg.assistant { align-self: flex-end; background: var(--bot); border: 1px solid var(--border); }
-    .msg img { display: block; max-width: 300px; width: 100%; border-radius: 12px; margin-top: 8px; }
-    .copy-btn { margin-top: 8px; padding: 4px 9px; font-size: 11px; background: rgba(15,23,42,.78); }
-    #previewBar { display: none; align-items: center; gap: 10px; padding: 8px 18px; background: #121c2e; border-top: 1px solid var(--border); font-size: 12px; }
-    #previewBar img { width: 42px; height: 42px; object-fit: cover; border-radius: 8px; }
-    form { display: flex; gap: 8px; padding: 12px 18px; background: var(--panel); border-top: 1px solid var(--border); flex-wrap: wrap; }
-    #input { flex: 1; min-width: 180px; background: var(--panel-2); color: var(--text); border: 1px solid var(--border); border-radius: 11px; padding: 11px 14px; }
-    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.68); z-index: 50; align-items: center; justify-content: center; padding: 16px; }
-    .modal-backdrop.open { display: flex; }
-    .modal { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; max-width: 400px; width: 100%; padding: 20px; }
-    @media (max-width: 720px) { aside { display: none; } .msg { max-width: 92%; } }
+    aside h2 { font-size: 13px; color: var(--muted); }
+    #searchChats {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 12px;
+      outline: none;
+    }
+    #sessionsList {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .session-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: var(--panel-2);
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .session-item.active {
+      border-color: var(--user);
+      background: rgba(37, 99, 235, 0.18);
+    }
+    .session-title {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .session-del {
+      padding: 2px 6px;
+      font-size: 12px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+    }
+    .session-del:hover { color: #f87171; }
+
+    .credits {
+      font-size: 11px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      line-height: 1.5;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    #messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .msg {
+      max-width: 82%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      line-height: 1.7;
+      font-size: 14px;
+      word-wrap: break-word;
+      border: 1px solid var(--border);
+      position: relative;
+    }
+    .msg.user {
+      align-self: flex-start;
+      background: var(--user);
+      border-color: transparent;
+      border-bottom-right-radius: 4px;
+    }
+    .msg.assistant {
+      align-self: flex-end;
+      background: var(--bot);
+      border-bottom-left-radius: 4px;
+    }
+    .msg.error { border-color: var(--danger); color: #fca5a5; }
+    .msg img {
+      max-width: 100%;
+      max-height: 320px;
+      border-radius: 10px;
+      margin-top: 8px;
+      display: block;
+    }
+    .msg-content { white-space: pre-wrap; }
+    .katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; direction: ltr; }
+    .katex { direction: ltr; unicode-bidi: isolate; }
+
+    .msg-actions {
+      margin-top: 8px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+    .copy-btn {
+      font-size: 11px;
+      padding: 3px 8px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .empty-state {
+      margin: auto;
+      text-align: center;
+      color: var(--muted);
+      padding: 20px;
+    }
+    .empty-state h2 { color: var(--text); margin-bottom: 6px; font-size: 20px; }
+
+    .math-bar {
+      display: flex;
+      gap: 6px;
+      padding: 6px 12px 0;
+      overflow-x: auto;
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+    }
+    .math-chip {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    #previewBar {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+    }
+    #previewImg { height: 42px; border-radius: 6px; }
+
+    form#chatForm {
+      display: flex;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--panel);
+      align-items: flex-end;
+    }
+    textarea#input {
+      flex: 1;
+      resize: none;
+      max-height: 120px;
+      min-height: 42px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+
+    @media (max-width: 760px) {
+      .layout { flex-direction: column-reverse; }
+      aside {
+        width: 100%;
+        max-height: 150px;
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
+      .msg { max-width: 94%; }
+    }
   </style>
 </head>
 <body>
+
   <header>
-    <div class="brand-wrap">
-      <div class="logo-mark">A&M</div>
+    <div class="brand">
+      <div class="logo">A&M</div>
       <div>
-        <div class="brand">A&M Chat</div>
-        <div class="brand-sub">تطوير: عبدالحليم عماد المزين & ملك احمد الزنقلي</div>
+        <h1>A&M Chat</h1>
+        <p>تطوير: عبدالحليم عماد المزين & ملك احمد الزنقلي</p>
       </div>
     </div>
-    <div class="toolbar">
-      <button type="button" id="deepModeBtn">تفكير عميق: مغلق</button>
-      <button type="button" id="aboutBtn">حول التطبيق</button>
-      <button type="button" id="newChatBtn" class="btn-primary">محادثة جديدة</button>
-      <button type="button" id="clearAllBtn" class="btn-danger">مسح السجل</button>
+    <div class="header-actions">
+      <button id="deepBtn" type="button" class="btn-toggle">تفكير عميق: مغلق</button>
+      <button id="newChatBtn" type="button" class="btn-green">+ محادثة جديدة</button>
+      <button id="clearAllBtn" type="button" class="btn-danger">مسح السجل</button>
     </div>
   </header>
 
   <div class="layout">
     <aside>
-      <h3>المحادثات المحفوظة</h3>
+      <h2>المحادثات المحفوظة</h2>
+      <input id="searchChats" type="search" placeholder="ابحث في المحادثات..." />
       <div id="sessionsList"></div>
-      <div class="credits-box">
-        <strong>صُنّاع A&M Chat</strong>
-        عبدالحليم عماد المزين<br />ملك احمد الزنقلي
+      <div class="credits">
+        صُنّاع A&M Chat:<br />
+        عبدالحليم عماد المزين • ملك احمد الزنقلي
       </div>
     </aside>
 
     <main>
       <div id="messages"></div>
-      <div id="previewBar">
-        <img id="previewImg" alt="معاينة" />
-        <span id="previewName">صورة جاهزة</span>
-        <button type="button" id="removeImgBtn" style="margin-right:auto">إزالة</button>
+
+      <div class="math-bar" aria-label="رموز رياضية سريعة">
+        <button type="button" class="math-chip" data-ins="$\frac{a}{b}$">كسر a/b</button>
+        <button type="button" class="math-chip" data-ins="$\sqrt{x}$">جذر √</button>
+        <button type="button" class="math-chip" data-ins="$x^2$">أس x²</button>
+        <button type="button" class="math-chip" data-ins="$\int x\,dx$">تكامل ∫</button>
+        <button type="button" class="math-chip" data-ins="$\sum_{i=1}^n$">مجموع Σ</button>
+        <button type="button" class="math-chip" data-ins="$\pi$">π</button>
+        <button type="button" class="math-chip" data-ins="$\theta$">θ</button>
+        <button type="button" class="math-chip" data-ins="$\neq$">≠</button>
+        <button type="button" class="math-chip" data-ins="$\pm$">±</button>
       </div>
+
+      <div id="previewBar">
+        <img id="previewImg" alt="معاينة الصورة" />
+        <span>صورة جاهزة للإرسال</span>
+        <button type="button" id="removeImgBtn" class="btn-danger" style="padding:3px 8px;font-size:11px;">إزالة</button>
+      </div>
+
       <form id="chatForm">
         <input type="file" id="imageInput" accept="image/*" hidden />
-        <button type="button" id="attachBtn">📷 صورة</button>
-        <button type="button" id="genImgBtn" class="btn-purple">✨ توليد صورة</button>
-        <input id="input" type="text" placeholder="اكتب رسالتك أو وصف الصورة..." autocomplete="off" />
-        <button type="submit" id="sendBtn" class="btn-primary">إرسال</button>
+        <button type="button" id="attachBtn" title="إرفاق صورة">صورة</button>
+        <button type="button" id="genImgBtn" class="btn-purple" title="توليد صورة">توليد صورة</button>
+        <textarea id="input" rows="1" placeholder="اكتب رسالتك أو وصف الصورة..."></textarea>
+        <button type="submit" id="sendBtn" class="btn-green">إرسال</button>
       </form>
     </main>
   </div>
 
-  <div class="modal-backdrop" id="aboutModal">
-    <div class="modal">
-      <h2>عن تطبيق A&M Chat</h2>
-      <p>تطوير: عبدالحليم عماد المزين وملك احمد الزنقلي.</p>
-      <button type="button" id="closeAboutBtn" class="btn-primary" style="width:100%">إغلاق</button>
-    </div>
-  </div>
-
   <script>
-    const STORAGE_KEY = "am_chat_sessions_v4", ACTIVE_KEY = "am_chat_active_session_v4";
-    const messagesEl = document.getElementById("messages"), sessionsListEl = document.getElementById("sessionsList");
-    const formEl = document.getElementById("chatForm"), inputEl = document.getElementById("input");
-    const sendBtn = document.getElementById("sendBtn"), genImgBtn = document.getElementById("genImgBtn");
-    const deepModeBtn = document.getElementById("deepModeBtn"), attachBtn = document.getElementById("attachBtn");
-    const imageInput = document.getElementById("imageInput"), previewBar = document.getElementById("previewBar");
-    const previewImg = document.getElementById("previewImg"), previewName = document.getElementById("previewName");
-    const removeImgBtn = document.getElementById("removeImgBtn"), newChatBtn = document.getElementById("newChatBtn");
-    const clearAllBtn = document.getElementById("clearAllBtn"), aboutBtn = document.getElementById("aboutBtn");
-    const aboutModal = document.getElementById("aboutModal"), closeAboutBtn = document.getElementById("closeAboutBtn");
+    const STORAGE_KEY = "am_chat_sessions_v1";
+    const messagesEl = document.getElementById("messages");
+    const sessionsListEl = document.getElementById("sessionsList");
+    const searchChatsEl = document.getElementById("searchChats");
+    const formEl = document.getElementById("chatForm");
+    const inputEl = document.getElementById("input");
+    const sendBtn = document.getElementById("sendBtn");
+    const genImgBtn = document.getElementById("genImgBtn");
+    const attachBtn = document.getElementById("attachBtn");
+    const imageInput = document.getElementById("imageInput");
+    const previewBar = document.getElementById("previewBar");
+    const previewImg = document.getElementById("previewImg");
+    const removeImgBtn = document.getElementById("removeImgBtn");
+    const deepBtn = document.getElementById("deepBtn");
+    const newChatBtn = document.getElementById("newChatBtn");
+    const clearAllBtn = document.getElementById("clearAllBtn");
 
-    let pendingImage = null, deepMode = false;
-    deepModeBtn.onclick = () => { deepMode = !deepMode; deepModeBtn.textContent = deepMode ? "تفكير عميق: مفعل" : "تفكير عميق: مغلق"; deepModeBtn.classList.toggle("btn-active", deepMode); };
-    aboutBtn.onclick = () => aboutModal.classList.add("open");
-    closeAboutBtn.onclick = () => aboutModal.classList.remove("open");
-    aboutModal.onclick = (e) => { if (e.target === aboutModal) aboutModal.classList.remove("open"); };
-    attachBtn.onclick = () => imageInput.click();
-    removeImgBtn.onclick = () => { pendingImage = null; imageInput.value = ""; previewBar.style.display = "none"; };
+    let deepMode = false;
+    let pendingImage = null;
 
-    imageInput.onchange = () => {
-      const file = imageInput.files?.[0]; if (!file) return;
-      const r = new FileReader();
-      r.onload = () => {
-        const url = String(r.result || ""), [meta, data] = url.split(",");
-        pendingImage = { data, mime: meta.match(/data:(.*);base64/)?.[1] || "image/jpeg", url };
-        previewImg.src = url; previewName.textContent = file.name; previewBar.style.display = "flex";
-      };
-      r.readAsDataURL(file);
-    };
+    function loadState() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (raw && Array.isArray(raw.sessions) && raw.sessions.length) return raw;
+      } catch {}
+      const id = "chat_" + Date.now();
+      return { activeId: id, sessions: [{ id, title: "محادثة جديدة", messages: [] }] };
+    }
 
-    const esc = (s) => String(s).replaceAll("&","&").replaceAll("<","<").replaceAll(">",">");
-    const fmt = (raw) => esc(raw || "")
-      .replace(/```([\s\S]*?)```/g, (_, c) => `<pre><code>${c.trim()}</code></pre>`)
-      .replace(/`([^`\n]+)`/g, "<code>$1</code>")
-      .replace(/\*\*([\s\S]+?)\*\*/g, "<strong>$1</strong>")
-      .replace(/\n/g, "<br>");
+    let state = loadState();
 
-    const load = () => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch { return []; } };
-    const save = (s) => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch {} };
-    const makeSession = () => ({ id: String(Date.now()), title: "محادثة جديدة", messages: [] });
+    function save() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
 
-    let sessions = load(), activeId = localStorage.getItem(ACTIVE_KEY);
-    if (!sessions.length) { const f = makeSession(); sessions = [f]; activeId = f.id; save(sessions); localStorage.setItem(ACTIVE_KEY, activeId); }
-    else if (!sessions.some((s) => s.id === activeId)) { activeId = sessions[0].id; localStorage.setItem(ACTIVE_KEY, activeId); }
-    const current = () => sessions.find((s) => s.id === activeId) || sessions[0];
+    function current() {
+      return state.sessions.find((s) => s.id === state.activeId) || state.sessions[0];
+    }
+
+    function renderMath(el = messagesEl) {
+      if (!el || typeof window.renderMathInElement !== "function") return;
+      try {
+        window.renderMathInElement(el, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "$", right: "$", display: false },
+            { left: "\\(", right: "\\)", display: false },
+            { left: "\\[", right: "\\]", display: true }
+          ],
+          throwOnError: false
+        });
+      } catch {}
+    }
 
     function renderSessions() {
+      const q = searchChatsEl.value.trim().toLowerCase();
       sessionsListEl.innerHTML = "";
-      sessions.forEach((s) => {
-        const b = document.createElement("button"); b.type = "button";
-        b.className = "session-item" + (s.id === activeId ? " active" : "");
-        b.textContent = s.title || "محادثة جديدة";
-        b.onclick = () => { activeId = s.id; localStorage.setItem(ACTIVE_KEY, activeId); renderSessions(); renderMessages(); };
-        sessionsListEl.appendChild(b);
-      });
+      state.sessions
+        .filter((s) => !q || (s.title || "").toLowerCase().includes(q))
+        .forEach((s) => {
+          const item = document.createElement("div");
+          item.className = "session-item" + (s.id === state.activeId ? " active" : "");
+
+          const title = document.createElement("span");
+          title.className = "session-title";
+          title.textContent = s.title || "محادثة جديدة";
+          title.onclick = () => {
+            state.activeId = s.id;
+            save();
+            renderSessions();
+            renderMessages();
+          };
+
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "session-del";
+          del.title = "حذف المحادثة";
+          del.textContent = "×";
+          del.onclick = (e) => {
+            e.stopPropagation();
+            if (state.sessions.length === 1) {
+              state.sessions[0].messages = [];
+              state.sessions[0].title = "محادثة جديدة";
+            } else {
+              state.sessions = state.sessions.filter((x) => x.id !== s.id);
+              if (state.activeId === s.id) state.activeId = state.sessions[0].id;
+            }
+            save();
+            renderSessions();
+            renderMessages();
+          };
+
+          item.append(title, del);
+          sessionsListEl.appendChild(item);
+        });
     }
 
     function renderMessages() {
+      const s = current();
       messagesEl.innerHTML = "";
-      current().messages.forEach((m) => {
-        const box = document.createElement("div"); box.className = "msg " + (m.role === "assistant" ? "assistant" : "user");
-        if (m.content) { const d = document.createElement("div"); if (m.role === "assistant") d.innerHTML = fmt(m.content); else d.textContent = m.content; box.appendChild(d); }
-        if (m.imageUrl) { const img = document.createElement("img"); img.src = m.imageUrl; box.appendChild(img); }
-        if (m.role === "assistant" && !m.isError && m.content) {
-          const c = document.createElement("button"); c.type = "button"; c.className = "copy-btn"; c.textContent = "نسخ الرد";
-          c.onclick = async () => { await navigator.clipboard.writeText(m.content); c.textContent = "تم النسخ"; setTimeout(() => (c.textContent = "نسخ الرد"), 1200); };
-          box.appendChild(c);
+
+      if (!s.messages.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.innerHTML = "<h2>أهلاً بك في A&M Chat</h2><p>اكتب سؤالك، أو أرفق صورة، أو اطلب توليد صورة، أو اكتب معادلات رياضية بـ $...$</p>";
+        messagesEl.appendChild(empty);
+        return;
+      }
+
+      s.messages.forEach((m) => {
+        const box = document.createElement("div");
+        box.className = `msg ${m.role}` + (m.isError ? " error" : "");
+
+        const content = document.createElement("div");
+        content.className = "msg-content";
+        content.textContent = m.content || "";
+        box.appendChild(content);
+
+        if (m.imageUrl) {
+          const img = document.createElement("img");
+          img.src = m.imageUrl;
+          img.alt = "صورة";
+          box.appendChild(img);
         }
+
+        if (m.role === "assistant" && m.content && !m.isError) {
+          const actions = document.createElement("div");
+          actions.className = "msg-actions";
+          const copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.className = "copy-btn";
+          copyBtn.textContent = "نسخ الرد";
+          copyBtn.onclick = () => {
+            navigator.clipboard?.writeText(m.content).then(() => {
+              copyBtn.textContent = "تم النسخ ✓";
+              setTimeout(() => (copyBtn.textContent = "نسخ الرد"), 1500);
+            });
+          };
+          actions.appendChild(copyBtn);
+          box.appendChild(actions);
+        }
+
         messagesEl.appendChild(box);
       });
+
+      renderMath(messagesEl);
       messagesEl.scrollTop = messagesEl.scrollHeight;
     }
 
-    newChatBtn.onclick = () => { if (!current().messages.length) return; const f = makeSession(); sessions.unshift(f); activeId = f.id; save(sessions); localStorage.setItem(ACTIVE_KEY, activeId); renderSessions(); renderMessages(); };
-    clearAllBtn.onclick = () => { const f = makeSession(); sessions = [f]; activeId = f.id; save(sessions); localStorage.setItem(ACTIVE_KEY, activeId); renderSessions(); renderMessages(); };
+    function createNewChat() {
+      const id = "chat_" + Date.now();
+      state.sessions.unshift({ id, title: "محادثة جديدة", messages: [] });
+      state.activeId = id;
+      save();
+      renderSessions();
+      renderMessages();
+      inputEl.focus();
+    }
+
+    newChatBtn.onclick = createNewChat;
+    searchChatsEl.oninput = renderSessions;
+
+    clearAllBtn.onclick = () => {
+      if (!confirm("هل تريد مسح جميع المحادثات المحفوظة؟")) return;
+      const id = "chat_" + Date.now();
+      state = { activeId: id, sessions: [{ id, title: "محادثة جديدة", messages: [] }] };
+      save();
+      renderSessions();
+      renderMessages();
+    };
+
+    deepBtn.onclick = () => {
+      deepMode = !deepMode;
+      deepBtn.classList.toggle("active", deepMode);
+      deepBtn.textContent = deepMode ? "تفكير عميق: مفعل" : "تفكير عميق: مغلق";
+    };
+
+    document.querySelectorAll(".math-chip").forEach((btn) => {
+      btn.onclick = () => {
+        const ins = btn.getAttribute("data-ins") || "";
+        const start = inputEl.selectionStart || inputEl.value.length;
+        const end = inputEl.selectionEnd || inputEl.value.length;
+        inputEl.value = inputEl.value.slice(0, start) + ins + inputEl.value.slice(end);
+        inputEl.focus();
+      };
+    });
+
+    attachBtn.onclick = () => imageInput.click();
+    removeImgBtn.onclick = () => {
+      pendingImage = null;
+      imageInput.value = "";
+      previewBar.style.display = "none";
+    };
+
+    imageInput.onchange = () => {
+      const file = imageInput.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const url = reader.result;
+        const data = String(url).split(",")[1];
+        pendingImage = { url, data, mime: file.type || "image/png" };
+        previewImg.src = url;
+        previewBar.style.display = "flex";
+      };
+      reader.readAsDataURL(file);
+    };
+
+    inputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        formEl.requestSubmit();
+      }
+    });
 
     async function genImg(prompt) {
-      const s = current(); if (!s.messages.length) s.title = "صورة: " + prompt.slice(0, 20);
-      s.messages.push({ role: "user", content: "توليد صورة: " + prompt }); save(sessions); renderSessions(); renderMessages();
-      inputEl.value = ""; sendBtn.disabled = genImgBtn.disabled = true;
+      const s = current();
+      if (!s.messages.length) s.title = prompt.slice(0, 28);
+      s.messages.push({ role: "user", content: prompt });
+      save(); renderSessions(); renderMessages();
+      sendBtn.disabled = genImgBtn.disabled = true;
+      inputEl.value = "";
       try {
-        const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode: "image", prompt }) });
-       const data = await res.json();
+        const res = await fetch("/api/image", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt })
+        });
+        const data = await res.json();
         if (data.fallbackPrompt && data.reply) {
           s.messages.push({ role: "assistant", content: data.reply });
           return;
         }
         if (!res.ok) throw new Error(data.error || "فشل توليد الصورة");
         s.messages.push({ role: "assistant", content: "تم توليد الصورة:", imageUrl: data.image });
-      } catch (e) { s.messages.push({ role: "assistant", content: "تعذر توليد الصورة: " + e.message, isError: true }); }
-      finally { save(sessions); renderMessages(); sendBtn.disabled = genImgBtn.disabled = false; }
+      } catch (e) {
+        s.messages.push({ role: "assistant", content: "تعذر توليد الصورة: " + e.message, isError: true });
+      } finally {
+        save(); renderMessages();
+        sendBtn.disabled = genImgBtn.disabled = false;
+      }
     }
 
-    genImgBtn.onclick = () => { const p = inputEl.value.trim(); if (!p) return inputEl.focus(); genImg(p); };
+    genImgBtn.onclick = () => {
+      const p = inputEl.value.trim();
+      if (!p) return inputEl.focus();
+      genImg(p);
+    };
 
     formEl.onsubmit = async (e) => {
-      e.preventDefault(); const text = inputEl.value.trim(); if (!text && !pendingImage) return;
-      if (!pendingImage && /^(اعملي|اعمللي|اعمل\s*لي|اصنعلي|ولد|ارسم)\s*(صوره|صورة|لوجو|تصميم)/i.test(text)) return genImg(text);
-      const s = current(); if (!s.messages.length) s.title = (text || "تحليل صورة").slice(0, 28);
-      s.messages.push({ role: "user", content: text || "حلل هذه الصورة.", imageUrl: pendingImage?.url || null, imageData: pendingImage?.data || null, imageMime: pendingImage?.mime || null });
-      pendingImage = null; imageInput.value = ""; previewBar.style.display = "none";
-      save(sessions); renderSessions(); renderMessages(); inputEl.value = ""; sendBtn.disabled = genImgBtn.disabled = true;
+      e.preventDefault();
+      const text = inputEl.value.trim();
+      if (!text && !pendingImage) return;
+      if (!pendingImage && /^(صمم|ارسم|ولد|اصنع)\s*(لي|لنا)?\s*(صورة|صوره|لوجو)/i.test(text)) {
+        return genImg(text);
+      }
+
+      const s = current();
+      if (!s.messages.length) s.title = (text || "تحليل صورة").slice(0, 28);
+      s.messages.push({
+        role: "user",
+        content: text || "حلل هذه الصورة.",
+        imageUrl: pendingImage?.url || null,
+        imageData: pendingImage?.data || null,
+        imageMime: pendingImage?.mime || null
+      });
+      pendingImage = null;
+      imageInput.value = "";
+      previewBar.style.display = "none";
+      inputEl.value = "";
+      save(); renderSessions(); renderMessages();
+      sendBtn.disabled = genImgBtn.disabled = true;
+
       try {
-        const payload = s.messages.filter((m) => !m.isError).map((m) => ({ role: m.role, content: m.content, imageData: m.imageData || undefined, imageMime: m.imageMime || undefined }));
-        const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: payload, deepMode }) });
-        const data = await res.json(); if (!res.ok) throw new Error(data.error || "خطأ في الخادم");
+        const payload = s.messages
+          .filter((m) => !m.isError)
+          .map((m) => ({
+            role: m.role,
+            content: m.content,
+            imageData: m.imageData || undefined,
+            imageMime: m.imageMime || undefined
+          }));
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ messages: payload, deepMode })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "خطأ في الخادم");
         s.messages.push({ role: "assistant", content: data.reply || "لم يصل رد." });
-      } catch (e) { s.messages.push({ role: "assistant", content: "خطأ: " + e.message, isError: true }); }
-      finally { save(sessions); renderMessages(); sendBtn.disabled = genImgBtn.disabled = false; }
+      } catch (e) {
+        s.messages.push({ role: "assistant", content: "خطأ: " + e.message, isError: true });
+      } finally {
+        save(); renderMessages();
+        sendBtn.disabled = genImgBtn.disabled = false;
+      }
     };
-function renderMath(root = messagesEl) {
-  if (!root || typeof window.renderMathInElement !== "function") return;
-  window.renderMathInElement(root, {
-    delimiters: [
-      { left: "$$", right: "$$", display: true },
-      { left: "$", right: "$", display: false },
-      { left: "\\(", right: "\\)", display: false },
-      { left: "\\[", right: "\\]", display: true }
-    ],
-    throwOnError: false
-  });
-}
-   renderSessions(); renderMessages(); if (typeof renderMathInElement === "function") renderMathInElement(document.body, { delimiters: [{ left: "$$", right: "$$", display: true }, { left: "$", right: "$", display: false }], throwOnError: false });
+
+    renderSessions();
+    renderMessages();
+    window.addEventListener("load", () => renderMath(messagesEl));
   </script>
 </body>
 </html>
