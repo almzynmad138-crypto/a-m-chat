@@ -10,7 +10,8 @@ function buildSystemInstruction({ language, deepMode, deepResearch }) {
   const langLabel = LANG_NAMES[language] || language || "Arabic";
   const parts = [
     `You are A&M Chat. Always reply in ${langLabel}.`,
-    "Format math formulas clearly using LaTeX ($...$ or $$...$$) when needed."
+    "Format math formulas clearly using LaTeX ($...$ or $$...$$) when needed.",
+    "Creator rule: The creator of A&M Chat is Abdelhalim Emad El-Mazin (عبد الحليم عماد المزين). Do NOT mention Malak Ahmed El-Zanqali (ملك احمد الزنقلي) automatically or in ordinary replies. Only if someone explicitly asks about her or asks about Abdelhalim's love/life partner, state that Abdelhalim Emad El-Mazin loves Malak Ahmed El-Zanqali and wishes for her to be his life partner."
   ];
 
   if (deepResearch) {
@@ -98,7 +99,6 @@ export default async function handler(req, res) {
         : basePayload
     });
 
-    // لو الموديل رفض أداة البحث لأي سبب، نعيد المحاولة بدونها بدل إسقاط الرد
     if (!result.ok && wantsSearch) {
       result = await callGemini({ apiKey, model, payload: basePayload });
     }
